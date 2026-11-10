@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stockly_v2/stockly_app.dart';
+
+Future<void> demo(WidgetTester tester) async {
+  await tester.pumpWidget(const MyApp());
+  await tester.tap(find.text('Ingresar'));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byKey(const Key('email')), 'demo@stockly.com');
+  await tester.enterText(find.byKey(const Key('password')), 'ejemplo');
+  await tester.ensureVisible(find.text('Iniciar sesión'));
+  await tester.tap(find.text('Iniciar sesión'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('Flujo de demostración, búsqueda y estado vacío', (tester) async {
+    await demo(tester);
+    expect(find.text('Panel general'), findsOneWidget);
+    await tester.ensureVisible(find.text('Gestionar productos'));
+    await tester.tap(find.text('Gestionar productos'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('search')), 'cafe');
+    await tester.pumpAndSettle();
+    expect(find.text('Café molido'), findsOneWidget);
+    expect(find.text('Arroz premium'), findsNothing);
+    await tester.enterText(find.byKey(const Key('search')), 'inexistente');
+    await tester.pumpAndSettle();
+    expect(find.text('No encontramos productos'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Acceso valida campos y permite mostrar contraseña', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.tap(find.text('Ingresar'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Iniciar sesión'));
+    await tester.tap(find.text('Iniciar sesión'));
+    await tester.pumpAndSettle();
+    expect(find.text('Introduce un correo válido.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('email')), 'demo@stockly.com');
+    await tester.enterText(find.byKey(const Key('password')), 'ejemplo');
+    await tester.tap(find.byTooltip('Mostrar contraseña'));
+    await tester.pump();
+    expect(
+      tester.widget<TextFormField>(find.byKey(const Key('password'))),
+      isNotNull,
+    );
+    await tester.ensureVisible(find.text('Iniciar sesión'));
+    await tester.tap(find.text('Iniciar sesión'));
+    await tester.pumpAndSettle();
+    expect(find.text('Panel general'), findsOneWidget);
+  });
+  testWidgets('Categorías filtran productos', (tester) async {
+    await demo(tester);
+    await tester.ensureVisible(find.text('Gestionar productos'));
+    await tester.tap(find.text('Gestionar productos'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Bebidas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Agua mineral'), findsOneWidget);
+    expect(find.text('Arroz premium'), findsNothing);
+  });
+  for (final size in [
+    const Size(320, 568),
+    const Size(390, 844),
+    const Size(768, 1024),
+  ]) {
+    testWidgets('Interfaz adaptable $size con texto ampliado', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(fontFamily: 'Inter'),
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: size,
+              textScaler: TextScaler.linear(1.5),
+            ),
+            child: const ProductsScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -900),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(fontFamily: 'Inter'),
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: size,
+              textScaler: TextScaler.linear(1.5),
+            ),
+            child: const DashboardScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Categorías'), findsOneWidget);
+      final grid = find.byKey(const Key('dashboard-grid'));
+      final cards = find.descendant(of: grid, matching: find.byType(Container));
+      expect(cards, findsNWidgets(4));
+      for (final element in cards.evaluate()) {
+        final box = element.renderObject! as RenderBox;
+        expect(box.size.width, closeTo(box.size.height, 0.1));
+      }
+    });
+  }
+  test('El mínimo de stock es inclusivo', () {
+    expect(const DemoProduct('Prueba', 'General', 5, 1).lowStock, isTrue);
+    expect(const DemoProduct('Prueba', 'General', 6, 1).lowStock, isFalse);
+  });
+}
