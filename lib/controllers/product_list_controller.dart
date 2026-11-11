@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../utils/normalize.dart';
@@ -26,10 +25,7 @@ class ProductListController extends ChangeNotifier {
 
   // Obtener sin repetir
   List<String> get categories {
-    final values = _products
-        .map((product) => product.category)
-        .toSet()
-        .toList()
+    final values = _products.map((product) => product.category).toSet().toList()
       ..sort();
 
     return values;
@@ -40,12 +36,10 @@ class ProductListController extends ChangeNotifier {
     return List.unmodifiable(
       _products.where((product) {
         final matchesCategory =
-            _category == null ||
-            product.category == _category;
+            _category == null || product.category == _category;
 
-        final matchesSearch = normalize(
-          '${product.name} ${product.category}',
-        ).contains(normalize(_query));
+        final matchesSearch = normalize('${product.name} ${product.category}')
+            .contains(normalize(_query));
 
         return matchesCategory && matchesSearch;
       }),
@@ -133,9 +127,7 @@ class ProductListController extends ChangeNotifier {
   // Verificar que la categoria seleccionada exista
   void _ensureCategoryExists() {
     if (_category != null &&
-        !_products.any(
-          (product) => product.category == _category,
-        )) {
+        !_products.any((product) => product.category == _category)) {
       _category = null;
     }
   }

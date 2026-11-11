@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../config/app_config.dart';
@@ -16,8 +15,7 @@ class ProductsScreen extends StatefulWidget {
   final ProductRepository? repository;
 
   @override
-  State<ProductsScreen> createState() =>
-      _ProductsScreenState();
+  State<ProductsScreen> createState() => _ProductsScreenState();
 }
 
 class _ProductsScreenState extends State<ProductsScreen> {
@@ -45,19 +43,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
     if (Navigator.canPop(context)) {
       Navigator.pop(context);
     } else {
-      Navigator.pushReplacementNamed(
-        context,
-        '/dashboard',
-      );
+      Navigator.pushReplacementNamed(context, '/dashboard');
     }
   }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..removeCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   // Abrir formulario de agregar o editar
@@ -69,10 +62,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       MaterialPageRoute(
         builder: (_) => product == null
             ? AddProductScreen(repository: _repository)
-            : EditProductScreen(
-                repository: _repository,
-                product: product,
-              ),
+            : EditProductScreen(repository: _repository, product: product),
       ),
     );
 
@@ -88,8 +78,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
       _controller.error != null
           ? 'No se pudo actualizar el listado.'
           : product == null
-              ? 'Producto agregado.'
-              : 'Producto actualizado.',
+          ? 'Producto agregado.'
+          : 'Producto actualizado.',
     );
   }
 
@@ -109,13 +99,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, false),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancelar'),
           ),
           FilledButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, true),
+            onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Eliminar'),
           ),
         ],
@@ -124,9 +112,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
     if (!mounted || confirmed != true) return;
 
-    final deleted = await _controller.deleteProduct(
-      product.id!,
-    );
+    final deleted = await _controller.deleteProduct(product.id!);
 
     if (!mounted) return;
 
@@ -138,8 +124,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
     _showMessage(
       deleted
           ? 'Producto eliminado.'
-          : (_controller.error ??
-              'No se pudo eliminar el producto.'),
+          : (_controller.error ?? 'No se pudo eliminar el producto.'),
     );
   }
 
@@ -151,8 +136,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         final products = _controller.filteredProducts;
 
         return Scaffold(
-          bottomNavigationBar:
-              const StockNavigation(selected: 1),
+          bottomNavigationBar: const StockNavigation(selected: 1),
           body: PageBody(
             children: [
               Align(
@@ -164,21 +148,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 ),
               ),
 
-              text(
-                'Productos',
-                size: 28,
-                weight: FontWeight.w700,
-              ),
+              text('Productos', size: 28, weight: FontWeight.w700),
 
-              text(
-                'Consulta y organiza tu inventario.',
-                color: muted,
-              ),
+              text('Consulta y organiza tu inventario.', color: muted),
 
               FilledButton.icon(
-                onPressed: _controller.isLoading
-                    ? null
-                    : () => _openForm(),
+                onPressed: _controller.isLoading ? null : () => _openForm(),
                 icon: const Icon(Icons.add),
                 label: const Text('Agregar producto'),
               ),
@@ -211,43 +186,29 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     ..._controller.categories,
                   ])
                     ChoiceChip(
-                      label: Text(
-                        category ?? 'Todas las categorías',
-                      ),
-                      selected:
-                          category == _controller.category,
-                      onSelected: (_) =>
-                          _controller.setCategory(category),
+                      label: Text(category ?? 'Todas las categorías'),
+                      selected: category == _controller.category,
+                      onSelected: (_) => _controller.setCategory(category),
                     ),
                 ],
               ),
 
               // Indicador de carga
               if (_controller.isLoading)
-                const Center(
-                  child: CircularProgressIndicator(),
-                ),
+                const Center(child: CircularProgressIndicator()),
 
               if (_controller.error != null)
                 StockCard(
                   children: [
-                    text(
-                      _controller.error!,
-                      color: warning,
-                    ),
+                    text(_controller.error!, color: warning),
                     TextButton(
-                      onPressed: () =>
-                          _controller.loadProducts(),
+                      onPressed: () => _controller.loadProducts(),
                       child: const Text('Reintentar'),
                     ),
                   ],
                 ),
 
-              text(
-                '${products.length} productos',
-                size: 12,
-                color: muted,
-              ),
+              text('${products.length} productos', size: 12, color: muted),
 
               if (products.isEmpty &&
                   !_controller.isLoading &&
@@ -259,10 +220,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       size: 16,
                       weight: FontWeight.w600,
                     ),
-                    text(
-                      'Prueba con otro nombre o categoría.',
-                      color: muted,
-                    ),
+                    text('Prueba con otro nombre o categoría.', color: muted),
                   ],
                 ),
 
@@ -270,37 +228,23 @@ class _ProductsScreenState extends State<ProductsScreen> {
               for (final product in products)
                 StockCard(
                   children: [
-                    text(
-                      product.name,
-                      size: 16,
-                      weight: FontWeight.w600,
-                    ),
+                    text(product.name, size: 16, weight: FontWeight.w600),
 
                     TextButton.icon(
                       onPressed: _controller.isLoading
                           ? null
                           : () => _openForm(product),
-                      icon: const Icon(
-                        Icons.edit_outlined,
-                      ),
-                      label: Text(
-                        'Editar ${product.name}',
-                      ),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: Text('Editar ${product.name}'),
                     ),
 
                     TextButton.icon(
-                      key: Key(
-                        'delete-product-${product.id}',
-                      ),
+                      key: Key('delete-product-${product.id}'),
                       onPressed: _controller.isLoading
                           ? null
                           : () => _confirmDelete(product),
-                      icon: const Icon(
-                        Icons.delete_outline,
-                      ),
-                      label: Text(
-                        'Eliminar ${product.name}',
-                      ),
+                      icon: const Icon(Icons.delete_outline),
+                      label: Text('Eliminar ${product.name}'),
                     ),
 
                     text(
@@ -315,9 +259,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       '${product.lowStock ? ' · Stock bajo' : ''}',
                       size: 12,
                       weight: FontWeight.w500,
-                      color: product.lowStock
-                          ? warning
-                          : primary,
+                      color: product.lowStock ? warning : primary,
                     ),
                   ],
                 ),
