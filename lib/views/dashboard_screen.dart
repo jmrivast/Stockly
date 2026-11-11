@@ -2,75 +2,114 @@ import 'package:flutter/material.dart';
 
 import '../config/app_config.dart';
 import 'shared.dart';
-import '../models/demo_product.dart';
+import '../models/product.dart';
+import '../repositories/product_repository.dart';
+import '../data/app_repository.dart';
 
-class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+class DashboardScreen extends StatefulWidget {
+  const DashboardScreen({super.key, this.repository});
+  final ProductRepository? repository;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: PageBody(
-      children: [
-        text(
-          'Stockly',
-          size: 22,
-          weight: FontWeight.w700,
-          align: TextAlign.left,
-        ),
-        text('Panel general', size: 28, weight: FontWeight.w700),
-        text('Resumen del inventario', color: muted),
-        StockCard(
-          color: soft,
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  late Future<List<Product>> _loading;
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  void _reload() =>
+      _loading = (widget.repository ?? appProductRepository).getAll();
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<Product>>(
+    future: _loading,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () => setState(_reload),
+              child: const Text('Error al cargar. Reintentar'),
+            ),
+          ),
+        );
+      }
+      if (!snapshot.hasData) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+      final products = snapshot.data!;
+      return Scaffold(
+        body: PageBody(
           children: [
             text(
-              'Tu negocio, de un vistazo',
-              size: 18,
-              weight: FontWeight.w600,
+              'Stockly',
+              size: 22,
+              weight: FontWeight.w700,
+              align: TextAlign.left,
+            ),
+            text('Panel general', size: 28, weight: FontWeight.w700),
+            text('Resumen del inventario', color: muted),
+            StockCard(
+              color: soft,
+              children: [
+                text(
+                  'Tu negocio, de un vistazo',
+                  size: 18,
+                  weight: FontWeight.w600,
+                ),
+              ],
+            ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns =
+                    constraints.maxWidth >= 300 &&
+                        MediaQuery.textScalerOf(context).scale(14) <= 18.2
+                    ? 2
+                    : 1;
+                return GridView.count(
+                  key: const Key('dashboard-grid'),
+                  crossAxisCount: columns,
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 16,
+                  crossAxisSpacing: 16,
+                  children: [
+                    _metric(
+                      'Productos',
+                      '${products.length}',
+                      'Productos registrados',
+                    ),
+                    _metric(
+                      'Stock bajo',
+                      '${products.where((p) => p.lowStock).length}',
+                      'Productos por reponer',
+                      warning,
+                    ),
+                    _metric('Ventas', 'RD\$ 0', 'Importe acumulado de ejemplo'),
+                    _metric(
+                      'Categorías',
+                      '${products.map((p) => p.category).toSet().length}',
+                      'Categorías registradas',
+                    ),
+                  ],
+                );
+              },
+            ),
+            FilledButton(
+              onPressed: () async {
+                await Navigator.pushNamed(context, '/products');
+                if (mounted) setState(_reload);
+              },
+              child: const Text('Gestionar productos'),
             ),
           ],
         ),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns =
-                constraints.maxWidth >= 300 &&
-                    MediaQuery.textScalerOf(context).scale(14) <= 18.2
-                ? 2
-                : 1;
-            return GridView.count(
-              key: const Key('dashboard-grid'),
-              crossAxisCount: columns,
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              children: [
-                _metric(
-                  'Productos',
-                  '${demoProducts.length}',
-                  'Productos de ejemplo',
-                ),
-                _metric(
-                  'Stock bajo',
-                  '${demoProducts.where((p) => p.lowStock).length}',
-                  'Productos por reponer',
-                  warning,
-                ),
-                _metric('Ventas', 'RD\$ 0', 'Importe acumulado de ejemplo'),
-                _metric(
-                  'Categorías',
-                  '${demoProducts.map((p) => p.category).toSet().length}',
-                  'Alimentos y bebidas',
-                ),
-              ],
-            );
-          },
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pushNamed(context, '/products'),
-          child: const Text('Gestionar productos'),
-        ),
-      ],
-    ),
+      );
+    },
   );
   Widget _metric(
     String title,
