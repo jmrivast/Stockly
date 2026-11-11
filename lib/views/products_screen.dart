@@ -17,7 +17,8 @@ class ProductsScreen extends StatefulWidget {
 }
 
 class _ProductsScreenState extends State<ProductsScreen> {
-  String _query = '', _category = 'Todos';
+  String _query = '';
+  String? _category;
   ProductRepository get _repository =>
       widget.repository ?? appProductRepository;
   late Future<List<Product>> _loading;
@@ -41,7 +42,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
     );
     if (!mounted || saved != true) return;
     setState(() {
-      _category = 'Todos';
+      _category = null;
       _query = '';
       _reload();
     });
@@ -94,7 +95,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         final products = allProducts
             .where(
               (p) =>
-                  (_category == 'Todos' || p.category == _category) &&
+                  (_category == null || p.category == _category) &&
                   normalize('${p.name} ${p.category}')
                       .contains(normalize(_query)),
             )
@@ -144,12 +145,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  for (final c in {
-                    'Todos',
+                  for (final c in <String?>{
+                    null,
                     ...allProducts.map((p) => p.category),
                   })
                     ChoiceChip(
-                      label: Text(c),
+                      label: Text(c ?? 'Todas las categorías'),
                       selected: c == _category,
                       onSelected: (_) => setState(() => _category = c),
                     ),

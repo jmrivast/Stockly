@@ -32,6 +32,29 @@ Future<void> save(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('La categoría Todos se filtra sin confundirse con ver todo', (
+    tester,
+  ) async {
+    final repo = InMemoryProductRepository();
+    await repo.add(
+      Product(name: 'Especial', category: 'Todos', price: 1, stock: 1),
+    );
+    await repo.add(
+      Product(name: 'Otro', category: 'Bebidas', price: 2, stock: 2),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: ProductsScreen(repository: repo)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Todos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Especial'), findsOneWidget);
+    expect(find.text('Otro'), findsNothing);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Todas las categorías'));
+    await tester.pumpAndSettle();
+    expect(find.text('Otro'), findsOneWidget);
+  });
+
   testWidgets('Agregar y editar actualiza inventario y muestra éxito', (
     tester,
   ) async {
