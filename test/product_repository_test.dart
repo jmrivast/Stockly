@@ -60,10 +60,15 @@ void main() {
       databasePath: file,
     );
     addTearDown(reopened.close);
-    expect(
-      (await SqliteProductRepository(reopened).findById(saved.id!))!.price,
-      12.5,
-    );
+    final repo = SqliteProductRepository(reopened);
+    expect((await repo.findById(saved.id!))!.price, 12.5);
+    await repo.update(sample(id: saved.id, name: 'Editado', stock: 9));
+    await reopened.close();
+    expect((await repo.findById(saved.id!))!.name, 'Editado');
+    expect((await repo.findById(saved.id!))!.stock, 9);
+    await repo.delete(saved.id!);
+    await reopened.close();
+    expect(await repo.getAll(), isEmpty);
   });
 
   test('Modelo rechaza valores inválidos y conserva sus campos', () {
