@@ -58,3 +58,7 @@ Actualización del panel: cuadrícula de cuatro tarjetas cuadradas (Productos, S
 ## Semana 3
 
 Ver [persona1](docs/persona1.md), [persona2](docs/persona2.md), [Jesly](docs/persona3.md) y [Yessica](docs/persona4.md) para responsabilidades, decisiones y pasos de comprobación. El almacenamiento SQLite de esta entrega está dirigido a Android/iOS; no se configuró almacenamiento para web o Windows.
+
+## Auditoría de la consigna
+
+La correspondencia entre los requisitos de Semana 3 y sus implementaciones, junto con los comandos de prueba en Android y reinicio real del proceso, está en [docs/semana3_verificacion.md](docs/semana3_verificacion.md).
