@@ -1,3 +1,5 @@
+import 'package:stockly_v2/models/product.dart';
+
 import 'test_repository.dart';
 
 import 'package:flutter/material.dart';
@@ -119,7 +121,13 @@ void main() {
     });
   }
   test('El mínimo de stock es inclusivo', () {
-    expect(const DemoProduct('Prueba', 'General', 5, 1).lowStock, isTrue);
-    expect(const DemoProduct('Prueba', 'General', 6, 1).lowStock, isFalse);
+    expect(
+      Product(name: 'Prueba', category: 'General', stock: 5, price: 1).lowStock,
+      isTrue,
+    );
+    expect(
+      Product(name: 'Prueba', category: 'General', stock: 6, price: 1).lowStock,
+      isFalse,
+    );
   });
 }
