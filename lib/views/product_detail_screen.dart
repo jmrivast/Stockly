@@ -1,153 +1,122 @@
-
 import 'package:flutter/material.dart';
 
 import '../config/app_config.dart';
+import '../models/product.dart';
+import '../repositories/product_repository.dart';
+import 'edit_product_screen.dart';
 import 'shared.dart';
 
-class ProductDetailScreen extends StatelessWidget {
-  final String name;
-  final String category;
-  final double price;
-  final int stock;
-  final int minimum;
-
+/// Consulta por id para mostrar los datos persistidos también después de editar.
+class ProductDetailScreen extends StatefulWidget {
   const ProductDetailScreen({
     super.key,
-    required this.name,
-    required this.category,
-    required this.price,
-    required this.stock,
-    required this.minimum,
+    required this.repository,
+    required this.productId,
   });
+  final ProductRepository repository;
+  final int productId;
+  @override
+  State<ProductDetailScreen> createState() => _ProductDetailScreenState();
+}
 
-  bool get lowStock => stock <= minimum;
+class _ProductDetailScreenState extends State<ProductDetailScreen> {
+  late Future<Product?> _loading;
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
 
-  Widget _infoRow(
-    IconData icon,
-    String label,
-    String value, {
-    Color color = dark,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Icon(icon, color: primary, size: 22),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 14,
-                color: muted,
-              ),
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
-          ),
-        ],
+  void _reload() => _loading = widget.repository.findById(widget.productId);
+
+  Future<void> _edit(Product product) async {
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            EditProductScreen(repository: widget.repository, product: product),
       ),
     );
+    if (!mounted || saved != true) return;
+    setState(_reload);
+    ScaffoldMessenger.of(context)
+      ..removeCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Producto actualizado.')));
   }
+
+  Widget _infoRow(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Wrap(
+      spacing: 12,
+      runSpacing: 8,
+      children: [
+        Text(label, style: const TextStyle(color: muted)),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+      ],
+    ),
+  );
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Detalle de producto'),
-        backgroundColor: background,
-      ),
-      body: PageBody(
-        children: [
-          const StocklyMark(
-            size: 76,
-            alignment: Alignment.center,
-          ),
-
-          text(
-            name,
-            size: 25,
-            weight: FontWeight.w700,
-          ),
-
-          text(category, color: muted),
-
-          Center(
-            child: Chip(
-              label: Text(
-                lowStock ? 'Stock bajo' : 'Disponible',
-              ),
-              backgroundColor:
-                  lowStock ? const Color(0xFFFFEDD5) : soft,
-              labelStyle: TextStyle(
-                color: lowStock ? warning : primary,
-                fontWeight: FontWeight.w600,
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Detalle de producto')),
+    body: FutureBuilder<Product?>(
+      future: _loading,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: TextButton(
+              onPressed: () => setState(_reload),
+              child: const Text('No se pudo cargar el producto. Reintentar'),
+            ),
+          );
+        }
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final product = snapshot.data;
+        if (product == null)
+          return const Center(child: Text('El producto ya no existe.'));
+        return PageBody(
+          children: [
+            const StocklyMark(size: 76, alignment: Alignment.center),
+            text(product.name, size: 25, weight: FontWeight.w700),
+            text(product.category, color: muted),
+            Center(
+              child: Chip(
+                label: Text(product.lowStock ? 'Stock bajo' : 'Disponible'),
+                backgroundColor: product.lowStock
+                    ? const Color(0xFFFFEDD5)
+                    : soft,
               ),
             ),
-          ),
-
-          StockCard(
-            children: [
-              _infoRow(
-                Icons.payments_outlined,
-                'Precio de venta',
-                'RD\$ ${price.toStringAsFixed(2)}',
-              ),
-              const Divider(),
-              _infoRow(
-                Icons.inventory_2_outlined,
-                'Stock actual',
-                '$stock unidades',
-                color: lowStock ? warning : dark,
-              ),
-              const Divider(),
-              _infoRow(
-                Icons.warning_amber_outlined,
-                'Stock mínimo',
-                '$minimum unidades',
-              ),
-            ],
-          ),
-
-          if (lowStock)
             StockCard(
-              color: const Color(0xFFFFF4E5),
               children: [
-                const Icon(
-                  Icons.warning_amber_rounded,
-                  color: warning,
-                  size: 28,
+                _infoRow(
+                  'Precio de venta',
+                  'RD\$ ${product.price.toStringAsFixed(2)}',
                 ),
-                text(
-                  'Este producto necesita reposición.',
-                  color: warning,
-                  weight: FontWeight.w600,
-                ),
+                const Divider(),
+                _infoRow('Stock actual', '${product.stock} unidades'),
+                const Divider(),
+                _infoRow('Stock mínimo', '${product.minimum} unidades'),
               ],
             ),
-
-          FilledButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'La edición de productos se '
-                    'habilitará al integrar el '
-                    'módulo del integrante 2.',
-                  ),
-                ),
-              );
-            },
-            icon: const Icon(Icons.edit_outlined),
-            label: const Text('Editar producto'),
-          ),
-        ],
-      ),
-    );
-  }
+            if (product.lowStock)
+              StockCard(
+                color: const Color(0xFFFFF4E5),
+                children: [
+                  const Icon(Icons.warning_amber_rounded, color: warning),
+                  text('Este producto necesita reposición.', color: warning),
+                ],
+              ),
+            FilledButton.icon(
+              onPressed: () => _edit(product),
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('Editar producto'),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }

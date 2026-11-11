@@ -1,3 +1,6 @@
+import 'repositories/product_repository.dart';
+import 'data/app_repository.dart';
+
 import 'package:flutter/material.dart';
 
 import 'config/app_config.dart';
@@ -9,10 +12,10 @@ export 'views/home_screen.dart';
 export 'views/login_screen.dart';
 export 'views/dashboard_screen.dart';
 export 'views/products_screen.dart';
-export 'models/demo_product.dart';
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.repository});
+  final ProductRepository? repository;
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Stockly',
@@ -58,8 +61,10 @@ class MyApp extends StatelessWidget {
     routes: {
       '/': (_) => const HomeScreen(),
       '/login': (_) => const LoginScreen(),
-      '/dashboard': (_) => const DashboardScreen(),
-      '/products': (_) => const ProductsScreen(),
+      '/dashboard': (_) =>
+          DashboardScreen(repository: repository ?? appProductRepository),
+      '/products': (_) =>
+          ProductsScreen(repository: repository ?? appProductRepository),
     },
   );
 }
