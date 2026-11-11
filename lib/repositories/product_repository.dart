@@ -1,6 +1,6 @@
 import '../data/database_helper.dart';
 import '../models/product.dart';
-import '../models/demo_product.dart' show normalize;
+import '../utils/normalize.dart';
 
 /// Contrato compartido por la lista temporal y el almacenamiento SQLite.
 abstract class ProductRepository {

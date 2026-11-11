@@ -12,7 +12,6 @@ export 'views/home_screen.dart';
 export 'views/login_screen.dart';
 export 'views/dashboard_screen.dart';
 export 'views/products_screen.dart';
-export 'models/demo_product.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key, this.repository});
