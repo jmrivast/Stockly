@@ -42,8 +42,8 @@ Paleta de la diapositiva 9: verde institucional `#0F766E`, verde oscuro `#123C36
 - `lib/models/product.dart`: modelo validado.
 - `lib/data/database_helper.dart` y `lib/repositories/product_repository.dart`: SQLite y CRUD temporal/persistente.
 - `lib/views/product_form.dart`: formulario compartido de agregar y editar.
-- `lib/models/demo_product.dart`: ejemplos conservados para pruebas.
-- `lib/controllers/navigation_controller.dart`: controlador conservado del proyecto original.
+- `lib/utils/normalize.dart`: normalización compartida de búsquedas.
+- `test/test_repository.dart`: datos de ejemplo exclusivos de pruebas con el modelo `Product`.
 
 ## Verificación
 

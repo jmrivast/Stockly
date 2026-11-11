@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../config/app_config.dart';
 import 'shared.dart';
-import '../models/demo_product.dart' show normalize;
+import '../utils/normalize.dart';
 import '../models/product.dart';
 import '../repositories/product_repository.dart';
 import '../data/app_repository.dart';
