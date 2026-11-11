@@ -26,7 +26,7 @@ Agregar un producto (por ejemplo Café molido), editarlo, probar búsqueda con `
 - Interfaz navegable y adaptable a teléfono y tableta, con desplazamiento vertical.
 - Inventario real en SQLite: agregar y editar productos, buscar por nombre o categoría, filtrar categorías e indicadores derivados de los registros guardados. El inventario comienza vacío.
 - Acceso exclusivamente demostrativo: no autentica usuarios ni guarda credenciales. Los documentos excluyen la autenticación del alcance inicial, mientras la consigna pide el mockup de Login.
-- Modelo y CRUD SQLite implementados en persona1; formularios e integración en persona2. La eliminación está disponible en el repositorio para su posterior interfaz. Ventas e historial siguen pendientes y el importe RD$ 0 es ilustrativo.
+- Modelo y CRUD SQLite implementados en persona1; formularios e integración en persona2. El listado permite eliminar con confirmación; el panel muestra indicadores reales y alertas que abren el detalle editable. Ventas e historial siguen pendientes y el importe RD$ 0 es ilustrativo.
 
 ## Identidad visual y fuentes
 
@@ -57,4 +57,4 @@ Actualización del panel: cuadrícula de cuatro tarjetas cuadradas (Productos, S
 
 ## Semana 3
 
-Ver [persona1](docs/persona1.md) y [persona2](docs/persona2.md) para responsabilidades, decisiones y pasos de comprobación. El almacenamiento SQLite de esta entrega está dirigido a Android/iOS; no se configuró almacenamiento para web o Windows.
+Ver [persona1](docs/persona1.md), [persona2](docs/persona2.md), [Jesly](docs/persona3.md) y [Yessica](docs/persona4.md) para responsabilidades, decisiones y pasos de comprobación. El almacenamiento SQLite de esta entrega está dirigido a Android/iOS; no se configuró almacenamiento para web o Windows.

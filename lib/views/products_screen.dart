@@ -1,3 +1,5 @@
+import 'product_detail_screen.dart';
+
 import 'package:flutter/material.dart';
 
 import '../config/app_config.dart';
@@ -81,6 +83,20 @@ class _ProductsScreenState extends State<ProductsScreen> {
           ? 'Producto agregado.'
           : 'Producto actualizado.',
     );
+  }
+
+  Future<void> _openDetail(Product product) async {
+    if (_controller.isLoading || product.id == null) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProductDetailScreen(
+          repository: _repository,
+          productId: product.id!,
+        ),
+      ),
+    );
+    if (mounted) await _controller.loadProducts();
   }
 
   // Confirmar antes de eliminar
@@ -229,6 +245,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 StockCard(
                   children: [
                     text(product.name, size: 16, weight: FontWeight.w600),
+                    TextButton.icon(
+                      onPressed: _controller.isLoading
+                          ? null
+                          : () => _openDetail(product),
+                      icon: const Icon(Icons.info_outline),
+                      label: Text('Ver detalle de ${product.name}'),
+                    ),
 
                     TextButton.icon(
                       onPressed: _controller.isLoading
