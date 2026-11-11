@@ -1,9 +1,13 @@
+import 'package:stockly_v2/models/product.dart';
+
+import 'test_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stockly_v2/stockly_app.dart';
 
 Future<void> demo(WidgetTester tester) async {
-  await tester.pumpWidget(const MyApp());
+  await tester.pumpWidget(MyApp(repository: await demoRepository()));
   await tester.tap(find.text('Ingresar'));
   await tester.pumpAndSettle();
   await tester.enterText(find.byKey(const Key('email')), 'demo@stockly.com');
@@ -32,7 +36,7 @@ void main() {
   testWidgets('Acceso valida campos y permite mostrar contraseña', (
     tester,
   ) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(MyApp(repository: await demoRepository()));
     await tester.tap(find.text('Ingresar'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Iniciar sesión'));
@@ -80,7 +84,7 @@ void main() {
               size: size,
               textScaler: TextScaler.linear(1.5),
             ),
-            child: const ProductsScreen(),
+            child: ProductsScreen(repository: await demoRepository()),
           ),
         ),
       );
@@ -100,7 +104,7 @@ void main() {
               size: size,
               textScaler: TextScaler.linear(1.5),
             ),
-            child: const DashboardScreen(),
+            child: DashboardScreen(repository: await demoRepository()),
           ),
         ),
       );
@@ -117,7 +121,13 @@ void main() {
     });
   }
   test('El mínimo de stock es inclusivo', () {
-    expect(const DemoProduct('Prueba', 'General', 5, 1).lowStock, isTrue);
-    expect(const DemoProduct('Prueba', 'General', 6, 1).lowStock, isFalse);
+    expect(
+      Product(name: 'Prueba', category: 'General', stock: 5, price: 1).lowStock,
+      isTrue,
+    );
+    expect(
+      Product(name: 'Prueba', category: 'General', stock: 6, price: 1).lowStock,
+      isFalse,
+    );
   });
 }

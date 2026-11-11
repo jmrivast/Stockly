@@ -1,4 +1,4 @@
-# Stockly — Diseño e interfaz navegable
+# Stockly — Inventario local
 
 Versión académica basada en `stockly_v2`, conservando Flutter, Dart y Material 3.
 
@@ -19,14 +19,14 @@ Pantallas: Inicio, Acceso, Panel general y Productos. El prototipo permite avanz
 
 Inicio → Ingresar → Completar correo y contraseña → Iniciar sesión → Panel general → Gestionar productos.
 
-Probar búsqueda con `cafe` (encuentra Café molido), cambiar categorías y buscar un nombre inexistente. La barra inferior alterna entre Panel y Productos. El formulario de acceso valida el formato del correo y que la contraseña no esté vacía, y permite mostrarla u ocultarla.
+Agregar un producto (por ejemplo Café molido), editarlo, probar búsqueda con `cafe`, cambiar categorías y buscar un nombre inexistente. La barra inferior alterna entre Panel y Productos. El formulario de acceso valida el formato del correo y que la contraseña no esté vacía, y permite mostrarla u ocultarla.
 
 ## Alcance de esta entrega
 
 - Interfaz navegable y adaptable a teléfono y tableta, con desplazamiento vertical.
-- Cuatro productos de ejemplo; indicadores derivados del mismo listado y dos alertas de stock bajo.
+- Inventario real en SQLite: agregar y editar productos, buscar por nombre o categoría, filtrar categorías e indicadores derivados de los registros guardados. El inventario comienza vacío.
 - Acceso exclusivamente demostrativo: no autentica usuarios ni guarda credenciales. Los documentos excluyen la autenticación del alcance inicial, mientras la consigna pide el mockup de Login.
-- SQLite, CRUD, registro de ventas e historial siguen pendientes; esta entrega corresponde a diseño e interfaz. El importe RD$ 0 es ilustrativo. No se implementan cuentas, pagos ni servicios remotos.
+- Modelo y CRUD SQLite implementados en persona1; formularios e integración en persona2. La eliminación está disponible en el repositorio para su posterior interfaz. Ventas e historial siguen pendientes y el importe RD$ 0 es ilustrativo.
 
 ## Identidad visual y fuentes
 
@@ -39,8 +39,11 @@ Paleta de la diapositiva 9: verde institucional `#0F766E`, verde oscuro `#123C36
 - `lib/config/app_config.dart`: identidad y configuración.
 - `lib/stockly_app.dart`: tema y rutas.
 - `lib/views/`: pantallas y componentes compartidos.
-- `lib/models/demo_product.dart`: datos de demostración y criterio de stock bajo.
-- `lib/controllers/navigation_controller.dart`: controlador conservado del proyecto original.
+- `lib/models/product.dart`: modelo validado.
+- `lib/data/database_helper.dart` y `lib/repositories/product_repository.dart`: SQLite y CRUD temporal/persistente.
+- `lib/views/product_form.dart`: formulario compartido de agregar y editar.
+- `lib/utils/normalize.dart`: normalización compartida de búsquedas.
+- `test/test_repository.dart`: datos de ejemplo exclusivos de pruebas con el modelo `Product`.
 
 ## Verificación
 
@@ -51,3 +54,7 @@ Las capturas provienen del renderizador de pruebas Flutter, no de un emulador. E
 El proyecto original permanece en `C:\Users\Jose\AndroidStudioProjects\stockly_v2`. Esta es una copia de trabajo independiente.
 
 Actualización del panel: cuadrícula de cuatro tarjetas cuadradas (Productos, Stock bajo, Ventas y Categorías), correspondiente al último diseño de Figma. En pantallas estrechas o con texto ampliado pasa a una columna para conservar la legibilidad.
+
+## Semana 3
+
+Ver [persona1](docs/persona1.md) y [persona2](docs/persona2.md) para responsabilidades, decisiones y pasos de comprobación. El almacenamiento SQLite de esta entrega está dirigido a Android/iOS; no se configuró almacenamiento para web o Windows.

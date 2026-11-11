@@ -1,7 +1,7 @@
 
 import 'package:flutter/foundation.dart';
 
-import '../models/demo_product.dart' show normalize;
+import '../utils/normalize.dart';
 import '../models/product.dart';
 import '../repositories/product_repository.dart';
 
@@ -113,10 +113,8 @@ class ProductListController extends ChangeNotifier {
         throw StateError('El producto no existe.');
       }
 
-      final products = await _repository.getAll();
-
       if (!_disposed) {
-        _products = products;
+        _products = _products.where((product) => product.id != id).toList();
         _ensureCategoryExists();
       }
 

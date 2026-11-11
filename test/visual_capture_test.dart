@@ -1,3 +1,5 @@
+import 'test_repository.dart';
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -20,7 +22,12 @@ void main() {
       ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
     await icons.load();
     final key = GlobalKey();
-    await tester.pumpWidget(RepaintBoundary(key: key, child: const MyApp()));
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: MyApp(repository: await demoRepository()),
+      ),
+    );
     await tester.pumpAndSettle();
     Future<void> save(String name) async {
       await tester.pumpAndSettle();
