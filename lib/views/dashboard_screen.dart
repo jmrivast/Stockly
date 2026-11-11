@@ -24,8 +24,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _reload();
   }
 
-  void _reload() =>
-      _loading = (widget.repository ?? appProductRepository).getAll();
+  void _reload() {
+    _loading = (widget.repository ?? appProductRepository).getAll();
+  }
+
   @override
   Widget build(BuildContext context) => FutureBuilder<List<Product>>(
     future: _loading,
@@ -113,6 +115,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
               },
               child: const Text('Gestionar productos'),
             ),
+            text('Productos con stock bajo', size: 19, weight: FontWeight.w700),
+            if (controller.lowStockProducts.isEmpty)
+              text(
+                'Todos los productos tienen existencias suficientes.',
+                color: primary,
+              ),
+            for (final product in controller.lowStockProducts)
+              StockCard(
+                children: [
+                  text(product.name, weight: FontWeight.w600),
+                  text(
+                    '${product.stock} unidades · Necesita reposición',
+                    color: warning,
+                  ),
+                  TextButton.icon(
+                    onPressed: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ProductDetailScreen(
+                            repository:
+                                widget.repository ?? appProductRepository,
+                            productId: product.id!,
+                          ),
+                        ),
+                      );
+                      if (mounted) setState(_reload);
+                    },
+                    icon: const Icon(Icons.chevron_right),
+                    label: Text('Ver detalle de ${product.name}'),
+                  ),
+                ],
+              ),
           ],
         ),
       );

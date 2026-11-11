@@ -245,6 +245,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 StockCard(
                   children: [
                     text(product.name, size: 16, weight: FontWeight.w600),
+                    TextButton.icon(
+                      onPressed: _controller.isLoading
+                          ? null
+                          : () => _openDetail(product),
+                      icon: const Icon(Icons.info_outline),
+                      label: Text('Ver detalle de ${product.name}'),
+                    ),
 
                     TextButton.icon(
                       onPressed: _controller.isLoading

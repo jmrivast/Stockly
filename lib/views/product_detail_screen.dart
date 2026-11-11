@@ -27,7 +27,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     _reload();
   }
 
-  void _reload() => _loading = widget.repository.findById(widget.productId);
+  void _reload() {
+    _loading = widget.repository.findById(widget.productId);
+  }
 
   Future<void> _edit(Product product) async {
     final saved = await Navigator.push<bool>(
@@ -74,8 +76,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           return const Center(child: CircularProgressIndicator());
         }
         final product = snapshot.data;
-        if (product == null)
+        if (product == null) {
           return const Center(child: Text('El producto ya no existe.'));
+        }
         return PageBody(
           children: [
             const StocklyMark(size: 76, alignment: Alignment.center),
