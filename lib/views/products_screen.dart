@@ -1,4 +1,5 @@
 import 'product_detail_screen.dart';
+import 'product_filter_summary.dart';
 
 import 'package:flutter/material.dart';
 
@@ -250,10 +251,15 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     ])
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
+                        child: FilterChip(
                           label: Text(category ?? 'Todas las categorías'),
-                          selected: category == _controller.category,
-                          onSelected: (_) => _controller.setCategory(category),
+                          selected: category == null
+                              ? _controller.selectedCategories.isEmpty
+                              : _controller.selectedCategories.contains(
+                                  category,
+                                ),
+                          onSelected: (_) =>
+                              _controller.toggleCategory(category),
                         ),
                       ),
                   ],
@@ -275,7 +281,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   ],
                 ),
 
-              text('${products.length} productos', size: 12, color: muted),
+              ProductFilterSummary(
+                visibleCount: products.length,
+                lowStockCount: products
+                    .where((product) => product.lowStock)
+                    .length,
+                hasActiveFilters:
+                    _controller.query.isNotEmpty ||
+                    _controller.selectedCategories.isNotEmpty,
+                onClear: () {
+                  _search.clear();
+                  _controller.resetFilters();
+                },
+              ),
 
               if (products.isEmpty &&
                   !_controller.isLoading &&

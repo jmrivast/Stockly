@@ -47,11 +47,11 @@ void main() {
       MaterialApp(home: ProductsScreen(repository: repo)),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Todos'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Todos'));
     await tester.pumpAndSettle();
     expect(find.text('Especial'), findsOneWidget);
     expect(find.text('Otro'), findsNothing);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Todas las categorías'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Todas las categorías'));
     await tester.pumpAndSettle();
     expect(find.text('Otro'), findsOneWidget);
   });

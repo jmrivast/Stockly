@@ -12,14 +12,14 @@ class ProductListController extends ChangeNotifier {
 
   List<Product> _products = [];
   String _query = '';
-  String? _category;
+  final Set<String> _selectedCategories = {};
   String? _error;
   bool _isLoading = false;
   bool _disposed = false;
 
   List<Product> get products => List.unmodifiable(_products);
   String get query => _query;
-  String? get category => _category;
+  Set<String> get selectedCategories => Set.unmodifiable(_selectedCategories);
   String? get error => _error;
   bool get isLoading => _isLoading;
 
@@ -36,7 +36,8 @@ class ProductListController extends ChangeNotifier {
     return List.unmodifiable(
       _products.where((product) {
         final matchesCategory =
-            _category == null || product.category == _category;
+            _selectedCategories.isEmpty ||
+            _selectedCategories.contains(product.category);
 
         final matchesSearch = normalize('${product.name} ${product.category}')
             .contains(normalize(_query));
@@ -51,19 +52,23 @@ class ProductListController extends ChangeNotifier {
     _notify();
   }
 
-  void setCategory(String? value) {
+  void toggleCategory(String? value) {
     if (value != null && !categories.contains(value)) {
       return;
     }
 
-    _category = value;
+    if (value == null) {
+      _selectedCategories.clear();
+    } else if (!_selectedCategories.remove(value)) {
+      _selectedCategories.add(value);
+    }
     _notify();
   }
 
   // Restablecer la busqueda y los filtros
   void resetFilters() {
     _query = '';
-    _category = null;
+    _selectedCategories.clear();
     _notify();
   }
 
@@ -81,7 +86,7 @@ class ProductListController extends ChangeNotifier {
       if (_disposed) return;
 
       _products = products;
-      _ensureCategoryExists();
+      _ensureCategoriesExist();
     } catch (_) {
       if (!_disposed) {
         _error = 'No se pudieron cargar los productos.';
@@ -109,7 +114,7 @@ class ProductListController extends ChangeNotifier {
 
       if (!_disposed) {
         _products = _products.where((product) => product.id != id).toList();
-        _ensureCategoryExists();
+        _ensureCategoriesExist();
       }
 
       return true;
@@ -124,12 +129,9 @@ class ProductListController extends ChangeNotifier {
     }
   }
 
-  // Verificar que la categoria seleccionada exista
-  void _ensureCategoryExists() {
-    if (_category != null &&
-        !_products.any((product) => product.category == _category)) {
-      _category = null;
-    }
+  // Conservar solo las categorías seleccionadas que aún tienen productos.
+  void _ensureCategoriesExist() {
+    _selectedCategories.retainAll(categories);
   }
 
   // Notificar los cambios a la interfaz.
