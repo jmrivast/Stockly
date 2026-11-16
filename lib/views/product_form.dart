@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../config/app_config.dart';
@@ -8,11 +7,7 @@ import 'categories_screen.dart';
 
 /// Formulario compartido para agregar y editar productos.
 class ProductForm extends StatefulWidget {
-  const ProductForm({
-    super.key,
-    required this.repository,
-    this.product,
-  });
+  const ProductForm({super.key, required this.repository, this.product});
 
   final ProductRepository repository;
   final Product? product;
@@ -24,13 +19,9 @@ class ProductForm extends StatefulWidget {
 class _ProductFormState extends State<ProductForm> {
   final _form = GlobalKey<FormState>();
 
-  late final _name = TextEditingController(
-    text: widget.product?.name,
-  );
+  late final _name = TextEditingController(text: widget.product?.name);
 
-  late final _category = TextEditingController(
-    text: widget.product?.category,
-  );
+  late final _category = TextEditingController(text: widget.product?.category);
 
   late final _price = TextEditingController(
     text: widget.product?.price.toString(),
@@ -63,8 +54,7 @@ class _ProductFormState extends State<ProductForm> {
     });
 
     try {
-      final categories =
-          await widget.repository.getCategories();
+      final categories = await widget.repository.getCategories();
 
       if (mounted) {
         setState(() => _categories = categories);
@@ -72,8 +62,7 @@ class _ProductFormState extends State<ProductForm> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _categoryError =
-              'No se pudieron cargar las categorías.';
+          _categoryError = 'No se pudieron cargar las categorías.';
         });
       }
     } finally {
@@ -85,20 +74,16 @@ class _ProductFormState extends State<ProductForm> {
 
   // Aumentar o disminuir existencias.
   void _changeStock(int delta) {
-    final current =
-        (int.tryParse(_stock.text.trim()) ?? 0)
-            .clamp(0, 9223372036854775807);
+    final current = (int.tryParse(_stock.text.trim()) ?? 0).clamp(
+      0,
+      9223372036854775807,
+    );
 
-    if (delta > 0 &&
-        current == 9223372036854775807) {
+    if (delta > 0 && current == 9223372036854775807) {
       return;
     }
 
-    final next =
-        (current + delta).clamp(
-          0,
-          9223372036854775807,
-        );
+    final next = (current + delta).clamp(0, 9223372036854775807);
 
     setState(() {
       _stock.text = '$next';
@@ -108,8 +93,7 @@ class _ProductFormState extends State<ProductForm> {
   // Persona 4: detectar existencias bajas.
   bool get _hasLowStock {
     final stock = int.tryParse(_stock.text.trim());
-    final minimum =
-        int.tryParse(_minimum.text.trim());
+    final minimum = int.tryParse(_minimum.text.trim());
 
     if (stock == null || minimum == null) {
       return false;
@@ -123,20 +107,12 @@ class _ProductFormState extends State<ProductForm> {
   }
 
   double? _parsePrice(String value) {
-    return double.tryParse(
-      value.trim().replaceAll(',', '.'),
-    );
+    return double.tryParse(value.trim().replaceAll(',', '.'));
   }
 
   @override
   void dispose() {
-    for (final controller in [
-      _name,
-      _category,
-      _price,
-      _stock,
-      _minimum,
-    ]) {
+    for (final controller in [_name, _category, _price, _stock, _minimum]) {
       controller.dispose();
     }
 
@@ -150,9 +126,7 @@ class _ProductFormState extends State<ProductForm> {
     if (!_form.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Revisa los campos marcados antes de guardar.',
-          ),
+          content: Text('Revisa los campos marcados antes de guardar.'),
         ),
       );
       return;
@@ -173,13 +147,10 @@ class _ProductFormState extends State<ProductForm> {
       if (widget.product == null) {
         await widget.repository.add(product);
       } else {
-        final updated =
-            await widget.repository.update(product);
+        final updated = await widget.repository.update(product);
 
         if (!updated) {
-          throw StateError(
-            'El producto ya no existe.',
-          );
+          throw StateError('El producto ya no existe.');
         }
       }
 
@@ -211,35 +182,27 @@ class _ProductFormState extends State<ProductForm> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            widget.product == null
-                ? 'Agregar producto'
-                : 'Editar producto',
+            widget.product == null ? 'Agregar producto' : 'Editar producto',
           ),
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: 600,
-              ),
+              constraints: const BoxConstraints(maxWidth: 600),
               child: Form(
                 key: _form,
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Nombre.
                     TextFormField(
                       key: const Key('product-name'),
                       controller: _name,
                       enabled: !_saving,
-                      decoration: const InputDecoration(
-                        labelText: 'Nombre',
-                      ),
+                      decoration: const InputDecoration(labelText: 'Nombre'),
                       validator: (value) {
-                        if (value == null ||
-                            value.trim().isEmpty) {
+                        if (value == null || value.trim().isEmpty) {
                           return 'Introduce un nombre.';
                         }
                         return null;
@@ -253,46 +216,33 @@ class _ProductFormState extends State<ProductForm> {
                       key: ValueKey(
                         'product-category-${_categories.join('|')}',
                       ),
-                      initialValue:
-                          _categories.contains(
-                            _category.text,
-                          )
+                      initialValue: _categories.contains(_category.text)
                           ? _category.text
                           : null,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Categoría',
-                      ),
+                      decoration: const InputDecoration(labelText: 'Categoría'),
                       items: [
-                        for (final category
-                            in _categories)
+                        for (final category in _categories)
                           DropdownMenuItem(
                             value: category,
                             child: Text(category),
                           ),
                       ],
-                      onChanged:
-                          _saving || _loadingCategories
+                      onChanged: _saving || _loadingCategories
                           ? null
                           : (value) {
-                              _category.text =
-                                  value ?? '';
+                              _category.text = value ?? '';
                             },
                       validator: (value) =>
-                          value == null
-                          ? 'Introduce una categoría.'
-                          : null,
+                          value == null ? 'Introduce una categoría.' : null,
                     ),
 
-                    if (_loadingCategories)
-                      const LinearProgressIndicator(),
+                    if (_loadingCategories) const LinearProgressIndicator(),
 
                     if (_categoryError != null)
                       TextButton(
                         onPressed: _loadCategories,
-                        child: Text(
-                          '$_categoryError Reintentar',
-                        ),
+                        child: Text('$_categoryError Reintentar'),
                       ),
 
                     TextButton.icon(
@@ -302,10 +252,8 @@ class _ProductFormState extends State<ProductForm> {
                               await Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) =>
-                                      CategoriesScreen(
-                                    repository:
-                                        widget.repository,
+                                  builder: (_) => CategoriesScreen(
+                                    repository: widget.repository,
                                   ),
                                 ),
                               );
@@ -314,12 +262,8 @@ class _ProductFormState extends State<ProductForm> {
                                 await _loadCategories();
                               }
                             },
-                      icon: const Icon(
-                        Icons.category_outlined,
-                      ),
-                      label: const Text(
-                        'Administrar categorías',
-                      ),
+                      icon: const Icon(Icons.category_outlined),
+                      label: const Text('Administrar categorías'),
                     ),
 
                     const SizedBox(height: 16),
@@ -329,22 +273,16 @@ class _ProductFormState extends State<ProductForm> {
                       key: const Key('product-price'),
                       controller: _price,
                       enabled: !_saving,
-                      keyboardType:
-                          const TextInputType
-                              .numberWithOptions(
+                      keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
                       decoration: const InputDecoration(
                         labelText: 'Precio (RD\$)',
                       ),
                       validator: (value) {
-                        final price = _parsePrice(
-                          value ?? '',
-                        );
+                        final price = _parsePrice(value ?? '');
 
-                        if (price == null ||
-                            !price.isFinite ||
-                            price < 0) {
+                        if (price == null || !price.isFinite || price < 0) {
                           return 'Introduce un precio válido (0 o mayor).';
                         }
 
@@ -365,23 +303,17 @@ class _ProductFormState extends State<ProductForm> {
                         labelText: 'Cantidad disponible',
                         prefixIcon: IconButton(
                           tooltip: 'Disminuir cantidad',
-                          onPressed: _saving
-                              ? null
-                              : () => _changeStock(-1),
+                          onPressed: _saving ? null : () => _changeStock(-1),
                           icon: const Icon(Icons.remove),
                         ),
                         suffixIcon: IconButton(
                           tooltip: 'Aumentar cantidad',
-                          onPressed: _saving
-                              ? null
-                              : () => _changeStock(1),
+                          onPressed: _saving ? null : () => _changeStock(1),
                           icon: const Icon(Icons.add),
                         ),
                       ),
                       validator: (value) {
-                        final stock = int.tryParse(
-                          (value ?? '').trim(),
-                        );
+                        final stock = int.tryParse((value ?? '').trim());
 
                         if (stock == null || stock < 0) {
                           return 'Introduce una cantidad entera no negativa.';
@@ -407,12 +339,9 @@ class _ProductFormState extends State<ProductForm> {
                             'Cantidad que activa la alerta de reposición.',
                       ),
                       validator: (value) {
-                        final minimum = int.tryParse(
-                          (value ?? '').trim(),
-                        );
+                        final minimum = int.tryParse((value ?? '').trim());
 
-                        if (minimum == null ||
-                            minimum < 0) {
+                        if (minimum == null || minimum < 0) {
                           return 'Introduce un stock mínimo entero no negativo.';
                         }
 
@@ -428,15 +357,11 @@ class _ProductFormState extends State<ProductForm> {
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           color: const Color(0xFFFFF4E5),
-                          borderRadius:
-                              BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Row(
                           children: [
-                            Icon(
-                              Icons.warning_amber_rounded,
-                              color: warning,
-                            ),
+                            Icon(Icons.warning_amber_rounded, color: warning),
                             SizedBox(width: 12),
                             Expanded(
                               child: Text(
@@ -457,11 +382,7 @@ class _ProductFormState extends State<ProductForm> {
                     // Guardar producto.
                     FilledButton(
                       onPressed: _saving ? null : _save,
-                      child: Text(
-                        _saving
-                            ? 'Guardando…'
-                            : 'Guardar producto',
-                      ),
+                      child: Text(_saving ? 'Guardando…' : 'Guardar producto'),
                     ),
                   ],
                 ),
