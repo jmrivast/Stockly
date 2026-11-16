@@ -68,8 +68,8 @@ void main() {
       MaterialApp(home: ProductsScreen(repository: repo)),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Ver detalle de Pan'));
-    await tester.tap(find.text('Ver detalle de Pan'));
+    await tester.ensureVisible(find.byTooltip('Ver detalle de Pan'));
+    await tester.tap(find.byTooltip('Ver detalle de Pan'));
     await tester.pumpAndSettle();
     expect(find.text('Detalle de producto'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());

@@ -21,15 +21,16 @@ Widget text(
 
 class PageBody extends StatelessWidget {
   final List<Widget> children;
-  const PageBody({super.key, required this.children});
+  final double maxWidth;
+  const PageBody({super.key, required this.children, this.maxWidth = 438});
   @override
   Widget build(BuildContext context) => SafeArea(
     child: Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 438),
+        constraints: BoxConstraints(maxWidth: maxWidth),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

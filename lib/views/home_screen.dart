@@ -10,7 +10,7 @@ class HomeScreen extends StatelessWidget {
     body: PageBody(
       children: [
         text('Stockly', size: 22, weight: FontWeight.w700),
-        const SizedBox(height: 100),
+        SizedBox(height: MediaQuery.sizeOf(context).height < 700 ? 24 : 64),
         const StocklyMark(size: 96, alignment: Alignment.center),
         const SizedBox(height: 8),
         text('Bienvenido a\nStockly', size: 32, weight: FontWeight.w700),

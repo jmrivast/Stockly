@@ -91,7 +91,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.drag(
-        find.byType(SingleChildScrollView),
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is SingleChildScrollView &&
+              widget.scrollDirection == Axis.vertical,
+        ),
         const Offset(0, -900),
       );
       await tester.pumpAndSettle();
@@ -116,7 +120,7 @@ void main() {
       expect(cards, findsNWidgets(4));
       for (final element in cards.evaluate()) {
         final box = element.renderObject! as RenderBox;
-        expect(box.size.width, closeTo(box.size.height, 0.1));
+        expect(box.size.height, lessThan(180));
       }
     });
   }

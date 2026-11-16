@@ -12,12 +12,12 @@ class FailingRepository extends InMemoryProductRepository {
 }
 
 Future<void> fill(WidgetTester tester, {String name = 'Café nuevo'}) async {
-  for (final field in {
-    'name': name,
-    'category': 'Alimentos',
-    'price': '12,50',
-    'stock': '3',
-  }.entries) {
+  await tester.pumpAndSettle();
+  await tester.tap(find.byType(DropdownButtonFormField<String>));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Alimentos').last);
+  await tester.pumpAndSettle();
+  for (final field in {'name': name, 'price': '12,50', 'stock': '3'}.entries) {
     await tester.enterText(
       find.byKey(Key('product-${field.key}')),
       field.value,
@@ -36,6 +36,7 @@ void main() {
     tester,
   ) async {
     final repo = InMemoryProductRepository();
+    await repo.addCategory('Alimentos');
     await repo.add(
       Product(name: 'Especial', category: 'Todos', price: 1, stock: 1),
     );
@@ -59,6 +60,7 @@ void main() {
     tester,
   ) async {
     final repo = InMemoryProductRepository();
+    await repo.addCategory('Alimentos');
     await tester.pumpWidget(
       MaterialApp(home: ProductsScreen(repository: repo)),
     );
@@ -66,11 +68,33 @@ void main() {
     await tester.tap(find.text('Agregar producto'));
     await tester.pumpAndSettle();
     await fill(tester);
+    await tester.enterText(
+      find.byKey(const Key('product-stock')),
+      '9223372036854775807',
+    );
+    await tester.tap(find.byTooltip('Aumentar cantidad'));
+    expect(
+      tester
+          .widget<TextFormField>(find.byKey(const Key('product-stock')))
+          .controller!
+          .text,
+      '9223372036854775807',
+    );
+    await tester.enterText(find.byKey(const Key('product-stock')), '3');
+    await tester.tap(find.byTooltip('Aumentar cantidad'));
+    await tester.tap(find.byTooltip('Disminuir cantidad'));
+    expect(
+      tester
+          .widget<TextFormField>(find.byKey(const Key('product-stock')))
+          .controller!
+          .text,
+      '3',
+    );
     await save(tester);
     expect(find.text('Café nuevo'), findsOneWidget);
     expect(find.text('Producto agregado.'), findsOneWidget);
-    await tester.ensureVisible(find.text('Editar Café nuevo'));
-    await tester.tap(find.text('Editar Café nuevo'));
+    await tester.ensureVisible(find.byTooltip('Editar Café nuevo'));
+    await tester.tap(find.byTooltip('Editar Café nuevo'));
     await tester.pumpAndSettle();
     expect(find.text('12.5'), findsOneWidget);
     await tester.enterText(
@@ -88,9 +112,11 @@ void main() {
 
   testWidgets('Validaciones impiden datos inválidos', (tester) async {
     final repo = InMemoryProductRepository();
+    await repo.addCategory('Alimentos');
     await tester.pumpWidget(
       MaterialApp(home: AddProductScreen(repository: repo)),
     );
+    await tester.pumpAndSettle();
     await save(tester);
     expect(find.text('Introduce un nombre.'), findsOneWidget);
     expect(find.text('Introduce una categoría.'), findsOneWidget);
@@ -118,8 +144,10 @@ void main() {
   testWidgets('Fallo al guardar mantiene datos para reintentar', (
     tester,
   ) async {
+    final repo = FailingRepository();
+    await repo.addCategory('Alimentos');
     await tester.pumpWidget(
-      MaterialApp(home: AddProductScreen(repository: FailingRepository())),
+      MaterialApp(home: AddProductScreen(repository: repo)),
     );
     await fill(tester);
     await save(tester);

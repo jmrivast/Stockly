@@ -31,7 +31,7 @@ class _LoginScreenState extends State<LoginScreen> {
               label: text('Stockly', size: 22, weight: FontWeight.w700),
             ),
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: 12),
           const StocklyMark(size: 56, alignment: Alignment.center),
           text('Acceso al sistema', size: 28, weight: FontWeight.w700),
           text('Continúa para explorar tu inventario.', color: muted),
@@ -45,6 +45,8 @@ class _LoginScreenState extends State<LoginScreen> {
           TextFormField(
             key: const Key('email'),
             keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            autocorrect: false,
             decoration: const InputDecoration(hintText: 'correo@ejemplo.com'),
             validator: (v) =>
                 RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(v?.trim() ?? '')
