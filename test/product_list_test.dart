@@ -20,13 +20,63 @@ void main() {
     addTearDown(controller.dispose);
     await controller.loadProducts();
     controller.setQuery('CAFE');
-    controller.setCategory('Bebidas');
+    controller.toggleCategory('Bebidas');
     expect(controller.filteredProducts, hasLength(1));
     expect(await controller.deleteProduct(saved.id!), isTrue);
     expect(controller.products, isEmpty);
-    expect(controller.category, isNull);
+    expect(controller.selectedCategories, isEmpty);
     expect(await repo.getAll(), isEmpty);
   });
+
+  test(
+    'Selección múltiple combina búsqueda y conserva categorías vigentes',
+    () async {
+      final repo = InMemoryProductRepository();
+      final coffee = await repo.add(
+        Product(name: 'Café', category: 'Bebidas', price: 2, stock: 3),
+      );
+      final bread = await repo.add(
+        Product(name: 'Pan', category: 'Comida', price: 1, stock: 2),
+      );
+      await repo.add(
+        Product(name: 'Jabón', category: 'Limpieza', price: 3, stock: 4),
+      );
+      final controller = ProductListController(repo);
+      addTearDown(controller.dispose);
+      await controller.loadProducts();
+
+      controller.toggleCategory('Bebidas');
+      controller.toggleCategory('Comida');
+      controller.toggleCategory('Inexistente');
+      expect(
+        controller.selectedCategories,
+        unorderedEquals(['Bebidas', 'Comida']),
+      );
+      expect(
+        controller.filteredProducts.map((p) => p.name),
+        unorderedEquals(['Café', 'Pan']),
+      );
+
+      controller.setQuery('CAFE');
+      expect(controller.filteredProducts.single.name, 'Café');
+      controller.toggleCategory(null);
+      expect(controller.selectedCategories, isEmpty);
+      expect(controller.query, 'CAFE');
+      controller.resetFilters();
+      expect(controller.query, isEmpty);
+      expect(controller.filteredProducts, hasLength(3));
+
+      controller.toggleCategory('Bebidas');
+      controller.toggleCategory('Comida');
+      expect(await controller.deleteProduct(coffee.id!), isTrue);
+      expect(controller.selectedCategories, {'Comida'});
+      expect(controller.filteredProducts.single.name, 'Pan');
+      await repo.delete(bread.id!);
+      await controller.loadProducts();
+      expect(controller.selectedCategories, isEmpty);
+      expect(controller.filteredProducts.single.name, 'Jabón');
+    },
+  );
 
   test(
     'Un fallo al eliminar conserva el listado y permite reintentar',

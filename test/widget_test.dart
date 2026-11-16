@@ -56,15 +56,62 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Panel general'), findsOneWidget);
   });
-  testWidgets('Categorías filtran productos', (tester) async {
+  testWidgets('Categorías se seleccionan y deseleccionan independientemente', (
+    tester,
+  ) async {
     await demo(tester);
     await tester.ensureVisible(find.text('Gestionar productos'));
     await tester.tap(find.text('Gestionar productos'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Bebidas'));
+    final drinks = find.widgetWithText(FilterChip, 'Bebidas');
+    final food = find.widgetWithText(FilterChip, 'Alimentos');
+    final all = find.widgetWithText(FilterChip, 'Todas las categorías');
+    await tester.tap(drinks);
     await tester.pumpAndSettle();
     expect(find.text('Agua mineral'), findsOneWidget);
     expect(find.text('Arroz premium'), findsNothing);
+    await tester.tap(food);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilterChip>(drinks).selected, isTrue);
+    expect(tester.widget<FilterChip>(food).selected, isTrue);
+    expect(tester.widget<FilterChip>(all).selected, isFalse);
+    expect(find.text('Agua mineral'), findsOneWidget);
+    expect(find.text('Arroz premium'), findsOneWidget);
+    expect(
+      find.text('4 productos encontrados · 2 con stock bajo'),
+      findsOneWidget,
+    );
+
+    await tester.tap(drinks);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilterChip>(drinks).selected, isFalse);
+    expect(tester.widget<FilterChip>(food).selected, isTrue);
+    expect(find.text('Agua mineral'), findsNothing);
+    expect(find.text('Arroz premium'), findsOneWidget);
+    await tester.tap(food);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilterChip>(all).selected, isTrue);
+    expect(find.text('Agua mineral'), findsOneWidget);
+    expect(find.byKey(const Key('clear-product-filters')), findsNothing);
+
+    await tester.tap(drinks);
+    await tester.tap(food);
+    await tester.enterText(find.byKey(const Key('search')), 'cafe');
+    await tester.pumpAndSettle();
+    expect(find.text('Café molido'), findsOneWidget);
+    expect(find.text('Agua mineral'), findsNothing);
+    await tester.tap(find.byKey(const Key('clear-product-filters')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilterChip>(all).selected, isTrue);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const Key('search')))
+          .controller!
+          .text,
+      isEmpty,
+    );
+    expect(find.text('Agua mineral'), findsOneWidget);
+    expect(find.text('Arroz premium'), findsOneWidget);
   });
   for (final size in [
     const Size(320, 568),
