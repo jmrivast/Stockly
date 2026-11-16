@@ -31,10 +31,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       await widget.repository.addCategory(_name.text);
       if (!mounted) return;
       _name.clear();
-      setState(() => _categories = widget.repository.getCategories());
+      setState(() {
+        _categories = widget.repository.getCategories();
+      });
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Categoría creada.')));
     } catch (error) {
+      debugPrint('Error al guardar categoría: $error');
       if (mounted) {
         setState(
           () => _error = error is ArgumentError
@@ -74,9 +77,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           builder: (context, snapshot) {
             if (snapshot.hasError) {
               return TextButton(
-                onPressed: () => setState(
-                  () => _categories = widget.repository.getCategories(),
-                ),
+                onPressed: () {
+                  setState(() {
+                    _categories = widget.repository.getCategories();
+                  });
+                },
                 child: const Text('Error al cargar. Reintentar'),
               );
             }
