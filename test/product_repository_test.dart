@@ -17,6 +17,40 @@ Product sample({int? id, String name = 'Café', int stock = 4}) => Product(
 
 void main() {
   sqfliteFfiInit();
+  test('Migración conserva productos y categorías al reabrir', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'stockly_migration_',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final file = path.join(directory.path, 'old.db');
+    final old = await databaseFactoryFfi.openDatabase(
+      file,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (db, _) async {
+          await db.execute(
+            'CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL, stock INTEGER, minimum INTEGER)',
+          );
+          await db.insert('products', sample(id: 1).toMap());
+        },
+      ),
+    );
+    await old.close();
+    final helper = DatabaseHelper(
+      factory: databaseFactoryFfi,
+      databasePath: file,
+    );
+    addTearDown(helper.close);
+    final repo = SqliteProductRepository(helper);
+    expect(await repo.getCategories(), ['Alimentos']);
+    expect((await repo.findById(1))!.stock, 4);
+    await repo.addCategory(' Bebidas ');
+    await expectLater(repo.addCategory('bebidas'), throwsArgumentError);
+    await expectLater(repo.addCategory(' '), throwsArgumentError);
+    await helper.close();
+    expect(await repo.getCategories(), ['Alimentos', 'Bebidas']);
+    expect((await repo.findById(1))!.name, sample().name);
+  });
   for (final persistent in [false, true]) {
     test('CRUD ${persistent ? 'SQLite' : 'temporal'}', () async {
       final helper = DatabaseHelper(

@@ -109,18 +109,55 @@ class _ProductsScreenState extends State<ProductsScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Eliminar producto'),
-        content: Text(
-          '¿Seguro que deseas eliminar "${product.name}"? '
-          'Esta acción no se puede deshacer.',
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('¿Seguro que deseas eliminar "${product.name}"?'),
+            const SizedBox(height: 16),
+            Text(
+              'Esta acción no se puede deshacer.',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+          ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Eliminar'),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 12,
+                    ),
+                    minimumSize: const Size(0, 48),
+                  ),
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Cancelar', maxLines: 1, softWrap: false),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 12,
+                    ),
+                    minimumSize: const Size(0, 48),
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                    foregroundColor: Theme.of(context).colorScheme.onError,
+                  ),
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: const Text('Eliminar', maxLines: 1, softWrap: false),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -154,6 +191,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         return Scaffold(
           bottomNavigationBar: const StockNavigation(selected: 1),
           body: PageBody(
+            maxWidth: 720,
             children: [
               Align(
                 alignment: Alignment.center,
@@ -185,28 +223,41 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 key: const Key('search'),
                 controller: _search,
                 onChanged: _controller.setQuery,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
+                  suffixIcon: _search.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Limpiar búsqueda',
+                          icon: const Icon(Icons.close),
+                          onPressed: () {
+                            _search.clear();
+                            _controller.setQuery('');
+                          },
+                        ),
                   hintText: 'Buscar por nombre o categoría',
                   prefixIcon: Icon(Icons.search),
                 ),
               ),
 
-              // Filtros por categoria
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  for (final category in <String?>[
-                    null,
-                    ..._controller.categories,
-                  ])
-                    ChoiceChip(
-                      label: Text(category ?? 'Todas las categorías'),
-                      selected: category == _controller.category,
-                      onSelected: (_) => _controller.setCategory(category),
-                    ),
-                ],
+              SingleChildScrollView(
+                key: const Key('category-filters'),
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final category in <String?>[
+                      null,
+                      ..._controller.categories,
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(category ?? 'Todas las categorías'),
+                          selected: category == _controller.category,
+                          onSelected: (_) => _controller.setCategory(category),
+                        ),
+                      ),
+                  ],
+                ),
               ),
 
               // Indicador de carga
@@ -232,11 +283,18 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 StockCard(
                   children: [
                     text(
-                      'No encontramos productos',
+                      _controller.products.isEmpty
+                          ? 'Tu inventario está vacío'
+                          : 'No encontramos productos',
                       size: 16,
                       weight: FontWeight.w600,
                     ),
-                    text('Prueba con otro nombre o categoría.', color: muted),
+                    text(
+                      _controller.products.isEmpty
+                          ? 'Pulsa Agregar producto para comenzar.'
+                          : 'Prueba con otro nombre o categoría.',
+                      color: muted,
+                    ),
                   ],
                 ),
 
@@ -244,45 +302,95 @@ class _ProductsScreenState extends State<ProductsScreen> {
               for (final product in products)
                 StockCard(
                   children: [
-                    text(product.name, size: 16, weight: FontWeight.w600),
-                    TextButton.icon(
-                      onPressed: _controller.isLoading
-                          ? null
-                          : () => _openDetail(product),
-                      icon: const Icon(Icons.info_outline),
-                      label: Text('Ver detalle de ${product.name}'),
-                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              text(
+                                product.name,
+                                size: 18,
+                                weight: FontWeight.w600,
+                                align: TextAlign.left,
+                              ),
+                              text(
+                                product.category,
+                                align: TextAlign.left,
+                                size: 12,
+                                color: muted,
+                              ),
 
-                    TextButton.icon(
-                      onPressed: _controller.isLoading
-                          ? null
-                          : () => _openForm(product),
-                      icon: const Icon(Icons.edit_outlined),
-                      label: Text('Editar ${product.name}'),
-                    ),
-
-                    TextButton.icon(
-                      key: Key('delete-product-${product.id}'),
-                      onPressed: _controller.isLoading
-                          ? null
-                          : () => _confirmDelete(product),
-                      icon: const Icon(Icons.delete_outline),
-                      label: Text('Eliminar ${product.name}'),
-                    ),
-
-                    text(
-                      '${product.category} · RD\$ '
-                      '${product.price.toStringAsFixed(2)}',
-                      size: 12,
-                      color: muted,
-                    ),
-
-                    text(
-                      '${product.stock} unidades'
-                      '${product.lowStock ? ' · Stock bajo' : ''}',
-                      size: 12,
-                      weight: FontWeight.w500,
-                      color: product.lowStock ? warning : primary,
+                              Text(
+                                'RD\$\u00a0${product.price.toStringAsFixed(2)}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: muted,
+                                ),
+                              ),
+                              text(
+                                '${product.stock} unidades'
+                                '${product.lowStock ? ' · Stock bajo' : ''}',
+                                align: TextAlign.left,
+                                size: 12,
+                                weight: FontWeight.w500,
+                                color: product.lowStock ? warning : primary,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            IconButton(
+                              iconSize: 20,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 40,
+                                minHeight: 48,
+                              ),
+                              visualDensity: VisualDensity.compact,
+                              tooltip: 'Ver detalle de ${product.name}',
+                              onPressed: _controller.isLoading
+                                  ? null
+                                  : () => _openDetail(product),
+                              icon: const Icon(Icons.info_outline),
+                            ),
+                            IconButton(
+                              iconSize: 20,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 40,
+                                minHeight: 48,
+                              ),
+                              visualDensity: VisualDensity.compact,
+                              tooltip: 'Editar ${product.name}',
+                              onPressed: _controller.isLoading
+                                  ? null
+                                  : () => _openForm(product),
+                              icon: const Icon(Icons.edit_outlined),
+                            ),
+                            IconButton(
+                              iconSize: 20,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(
+                                minWidth: 40,
+                                minHeight: 48,
+                              ),
+                              visualDensity: VisualDensity.compact,
+                              key: Key('delete-product-${product.id}'),
+                              tooltip: 'Eliminar ${product.name}',
+                              color: Theme.of(context).colorScheme.error,
+                              onPressed: _controller.isLoading
+                                  ? null
+                                  : () => _confirmDelete(product),
+                              icon: const Icon(Icons.delete_outline),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ],
                 ),

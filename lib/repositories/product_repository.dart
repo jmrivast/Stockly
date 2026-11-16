@@ -9,11 +9,32 @@ abstract class ProductRepository {
   Future<Product> add(Product product);
   Future<bool> update(Product product);
   Future<bool> delete(int id);
+  Future<List<String>> getCategories();
+  Future<void> addCategory(String name);
 }
 
 class SqliteProductRepository implements ProductRepository {
   SqliteProductRepository(this.helper);
   final DatabaseHelper helper;
+
+  @override
+  Future<List<String>> getCategories() async {
+    final db = await helper.database;
+    final rows = await db.rawQuery(
+      'SELECT name FROM categories UNION SELECT category AS name FROM products ORDER BY name COLLATE NOCASE',
+    );
+    return rows.map((row) => row['name'] as String).toList();
+  }
+
+  @override
+  Future<void> addCategory(String name) async {
+    name = name.trim();
+    if (name.isEmpty) throw ArgumentError('Introduce un nombre.');
+    if ((await getCategories()).any((c) => normalize(c) == normalize(name))) {
+      throw ArgumentError('Esta categoría ya existe.');
+    }
+    await (await helper.database).insert('categories', {'name': name});
+  }
 
   @override
   Future<List<Product>> getAll({String query = ''}) async {
@@ -71,6 +92,20 @@ class SqliteProductRepository implements ProductRepository {
 class InMemoryProductRepository implements ProductRepository {
   final List<Product> _products = [];
   int _nextId = 1;
+
+  final Set<String> _categories = {};
+  @override
+  Future<List<String>> getCategories() async =>
+      ({..._categories, ..._products.map((p) => p.category)}.toList()..sort());
+  @override
+  Future<void> addCategory(String name) async {
+    name = name.trim();
+    if (name.isEmpty) throw ArgumentError('Introduce un nombre.');
+    if ((await getCategories()).any((c) => normalize(c) == normalize(name))) {
+      throw ArgumentError('Esta categoría ya existe.');
+    }
+    _categories.add(name);
+  }
 
   @override
   Future<List<Product>> getAll({String query = ''}) async => _products

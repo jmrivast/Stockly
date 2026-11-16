@@ -1,3 +1,4 @@
+import 'categories_screen.dart';
 import '../controllers/dashboard_controller.dart';
 import 'product_detail_screen.dart';
 
@@ -47,82 +48,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
       final controller = DashboardController(products: snapshot.data!);
       return Scaffold(
+        bottomNavigationBar: const StockNavigation(selected: 0),
         body: PageBody(
+          maxWidth: 840,
           children: [
-            text(
-              'Stockly',
-              size: 22,
-              weight: FontWeight.w700,
-              align: TextAlign.left,
-            ),
-            text('Panel general', size: 28, weight: FontWeight.w700),
-            text('Resumen del inventario', color: muted),
-            StockCard(
-              color: soft,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                text(
-                  'Tu negocio, de un vistazo',
-                  size: 18,
-                  weight: FontWeight.w600,
+                Expanded(
+                  child: text(
+                    'Stockly',
+                    size: 22,
+                    weight: FontWeight.w700,
+                    align: TextAlign.left,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Configuración',
+                  icon: const Icon(Icons.settings_outlined),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => CategoriesScreen(
+                        repository: widget.repository ?? appProductRepository,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final columns =
-                    constraints.maxWidth >= 300 &&
-                        MediaQuery.textScalerOf(context).scale(14) <= 18.2
-                    ? 2
-                    : 1;
-                return GridView.count(
-                  key: const Key('dashboard-grid'),
-                  crossAxisCount: columns,
-                  shrinkWrap: true,
-                  padding: EdgeInsets.zero,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 16,
-                  crossAxisSpacing: 16,
-                  children: [
-                    _metric(
-                      'Productos',
-                      '${controller.totalProducts}',
-                      'Productos registrados',
-                    ),
-                    _metric(
-                      'Stock bajo',
-                      '${controller.lowStockCount}',
-                      'Productos por reponer',
-                      warning,
-                    ),
-                    _metric(
-                      'Unidades',
-                      '${controller.totalUnits}',
-                      'Disponibles',
-                    ),
-                    _metric(
-                      'Categorías',
-                      '${controller.categoryCount}',
-                      'Categorías registradas',
-                    ),
-                  ],
-                );
-              },
-            ),
-            FilledButton(
-              onPressed: () async {
-                await Navigator.pushNamed(context, '/products');
-                if (mounted) setState(_reload);
-              },
-              child: const Text('Gestionar productos'),
-            ),
+            text('Panel general', size: 28, weight: FontWeight.w700),
+            text('Resumen del inventario', color: muted),
             text('Productos con stock bajo', size: 19, weight: FontWeight.w700),
             if (controller.lowStockProducts.isEmpty)
               text(
-                'Todos los productos tienen existencias suficientes.',
+                controller.totalProducts == 0
+                    ? 'Agrega tu primer producto para comenzar.'
+                    : 'Todos los productos tienen existencias suficientes.',
                 color: primary,
               ),
             for (final product in controller.lowStockProducts)
               StockCard(
+                color: const Color(0xFFFFF3DE),
                 children: [
                   text(product.name, weight: FontWeight.w600),
                   text(
@@ -148,32 +115,64 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ],
               ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+                final columns = constraints.maxWidth >= 640 && scale <= 1.4
+                    ? 4
+                    : constraints.maxWidth >= 260 && scale <= 1.6
+                    ? 2
+                    : 1;
+                return GridView.count(
+                  key: const Key('dashboard-grid'),
+                  crossAxisCount: columns,
+                  mainAxisExtent: 104 + (scale - 1) * 110,
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  children: [
+                    _metric('Productos', '${controller.totalProducts}'),
+                    _metric(
+                      'Stock bajo',
+                      '${controller.lowStockCount}',
+                      warning,
+                    ),
+                    _metric('Unidades', '${controller.totalUnits}'),
+                    _metric('Categorías', '${controller.categoryCount}'),
+                  ],
+                );
+              },
+            ),
+            FilledButton(
+              onPressed: () async {
+                await Navigator.pushNamed(context, '/products');
+                if (mounted) setState(_reload);
+              },
+              child: const Text('Gestionar productos'),
+            ),
           ],
         ),
       );
     },
   );
-  Widget _metric(
-    String title,
-    String value,
-    String detail, [
-    Color color = primary,
-  ]) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        text(title, size: 13, weight: FontWeight.w500, color: muted),
-        const SizedBox(height: 4),
-        text(value, size: 25, weight: FontWeight.w700, color: color),
-        const SizedBox(height: 4),
-        text(detail, size: 11, color: muted),
-      ],
-    ),
-  );
+  Widget _metric(String title, String value, [Color color = primary]) =>
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            text(title, size: 13, weight: FontWeight.w500, color: muted),
+            const SizedBox(height: 4),
+            text(value, size: 25, weight: FontWeight.w700, color: color),
+            const SizedBox(height: 4),
+          ],
+        ),
+      );
 }
