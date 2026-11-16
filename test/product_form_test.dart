@@ -26,8 +26,27 @@ Future<void> fill(WidgetTester tester, {String name = 'Café nuevo'}) async {
 }
 
 Future<void> save(WidgetTester tester) async {
-  await tester.ensureVisible(find.text('Guardar producto'));
-  await tester.tap(find.text('Guardar producto'));
+  // Cerrar el teclado y quitar el foco del campo.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
+
+  // Esperar a que el mensaje anterior deje de cubrir el botón.
+  final snackBar = find.byType(SnackBar);
+  if (snackBar.evaluate().isNotEmpty) {
+    await tester.pump(tester.widget<SnackBar>(snackBar).duration);
+    await tester.pumpAndSettle();
+  }
+
+  // Localizar el botón Guardar producto.
+  final saveButton = find.widgetWithText(FilledButton, 'Guardar producto');
+
+  // Desplazar el formulario hasta el botón.
+  await tester.ensureVisible(saveButton);
+  await tester.pumpAndSettle();
+
+  // Presionar el botón.
+  expect(saveButton.hitTestable(), findsOneWidget);
+  await tester.tap(saveButton);
   await tester.pumpAndSettle();
 }
 
