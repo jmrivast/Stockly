@@ -1,4 +1,5 @@
 import 'test_repository.dart';
+import 'test_auth_service.dart';
 
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -22,10 +23,12 @@ void main() {
       ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
     await icons.load();
     final key = GlobalKey();
+    final auth = TestAuthService();
+    addTearDown(auth.dispose);
     await tester.pumpWidget(
       RepaintBoundary(
         key: key,
-        child: MyApp(repository: await demoRepository()),
+        child: MyApp(repository: await demoRepository(), authService: auth),
       ),
     );
     await tester.pumpAndSettle();
@@ -36,7 +39,7 @@ void main() {
       await tester.runAsync(() async {
         final image = await boundary.toImage(pixelRatio: 2);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        final file = File('../evidencias/$name.png');
+        final file = File('build/evidencias/$name.png');
         await file.parent.create(recursive: true);
         await file.writeAsBytes(bytes!.buffer.asUint8List());
         image.dispose();
