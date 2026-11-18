@@ -1,5 +1,7 @@
 import 'categories_screen.dart';
 import '../controllers/dashboard_controller.dart';
+import '../services/auth_service.dart';
+import '../services/auth_error_message.dart';
 import 'product_detail_screen.dart';
 
 import 'package:flutter/material.dart';
@@ -11,8 +13,9 @@ import '../repositories/product_repository.dart';
 import '../data/app_repository.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key, this.repository});
+  const DashboardScreen({super.key, this.repository, this.authService});
   final ProductRepository? repository;
+  final AuthService? authService;
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
@@ -27,6 +30,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   void _reload() {
     _loading = (widget.repository ?? appProductRepository).getAll();
+  }
+
+  Future<void> _signOut() async {
+    try {
+      await widget.authService!.signOut();
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(context, '/login', (_) => false);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(authErrorMessage(error))));
+    }
   }
 
   @override
@@ -63,6 +78,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     align: TextAlign.left,
                   ),
                 ),
+                if (widget.authService != null)
+                  IconButton(
+                    key: const Key('sign-out'),
+                    tooltip: 'Cerrar sesión',
+                    icon: const Icon(Icons.logout_outlined),
+                    onPressed: _signOut,
+                  ),
                 IconButton(
                   tooltip: 'Configuración',
                   icon: const Icon(Icons.settings_outlined),

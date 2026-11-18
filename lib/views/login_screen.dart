@@ -1,22 +1,49 @@
 import 'package:flutter/material.dart';
 
 import '../config/app_config.dart';
+import '../services/auth_error_message.dart';
+import '../services/auth_service.dart';
 import 'shared.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, required this.authService});
+
+  final AuthService authService;
+
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
   final _form = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
   bool _hidden = true;
-  void _enter() => Navigator.pushNamedAndRemoveUntil(
-    context,
-    '/dashboard',
-    (r) => r.isFirst,
-  );
+  bool _loading = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _enter() async {
+    if (_loading || !_form.currentState!.validate()) return;
+    setState(() => _loading = true);
+    try {
+      await widget.authService.signIn(_email.text, _password.text);
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(context, '/dashboard', (_) => false);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(authErrorMessage(error))));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: Form(
@@ -26,7 +53,16 @@ class _LoginScreenState extends State<LoginScreen> {
           Align(
             alignment: Alignment.center,
             child: TextButton.icon(
-              onPressed: () => Navigator.pop(context),
+              onPressed: _loading
+                  ? null
+                  : () {
+                      final navigator = Navigator.of(context);
+                      if (navigator.canPop()) {
+                        navigator.pop();
+                      } else {
+                        navigator.pushNamedAndRemoveUntil('/', (_) => false);
+                      }
+                    },
               icon: const Icon(Icons.chevron_left),
               label: text('Stockly', size: 22, weight: FontWeight.w700),
             ),
@@ -44,12 +80,14 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           TextFormField(
             key: const Key('email'),
+            controller: _email,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
             autocorrect: false,
             decoration: const InputDecoration(hintText: 'correo@ejemplo.com'),
-            validator: (v) =>
-                RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(v?.trim() ?? '')
+            validator: (value) =>
+                RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                    .hasMatch(value?.trim() ?? '')
                 ? null
                 : 'Introduce un correo válido.',
           ),
@@ -61,6 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           TextFormField(
             key: const Key('password'),
+            controller: _password,
             obscureText: _hidden,
             enableSuggestions: false,
             autocorrect: false,
@@ -76,20 +115,29 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
             ),
-            validator: (v) => (v ?? '').isEmpty
-                ? 'Introduce una contraseña para la demostración.'
-                : null,
+            validator: (value) =>
+                (value ?? '').isEmpty ? 'Introduce tu contraseña.' : null,
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: _loading
+                  ? null
+                  : () => Navigator.pushNamed(context, '/forgot-password'),
+              child: const Text('¿Olvidaste tu contraseña?'),
+            ),
           ),
           FilledButton(
-            onPressed: () {
-              if (_form.currentState!.validate()) _enter();
-            },
-            child: const Text('Iniciar sesión'),
+            onPressed: _loading ? null : _enter,
+            child: _loading
+                ? const Text('Ingresando…')
+                : const Text('Iniciar sesión'),
           ),
-          text(
-            'Prototipo académico. El acceso no valida\ncuentas ni almacena contraseñas.',
-            size: 12,
-            color: muted,
+          TextButton(
+            onPressed: _loading
+                ? null
+                : () => Navigator.pushNamed(context, '/register'),
+            child: const Text('¿No tienes cuenta? Regístrate'),
           ),
         ],
       ),
