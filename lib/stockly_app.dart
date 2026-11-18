@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'config/app_config.dart';
-import 'data/app_repository.dart';
+import 'data/user_repository.dart';
 import 'repositories/product_repository.dart';
 import 'services/auth_service.dart';
 import 'views/auth_gate.dart';
@@ -26,7 +26,6 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = authService ?? FirebaseAuthService();
-    final products = repository ?? appProductRepository;
 
     return MaterialApp(
       title: 'Stockly',
@@ -76,12 +75,80 @@ class MyApp extends StatelessWidget {
         '/forgot-password': (_) => ForgotPasswordScreen(authService: auth),
         '/dashboard': (_) => AuthGate(
           authService: auth,
-          child: DashboardScreen(repository: products, authService: auth),
+          child: _UserInventory(
+            auth: auth,
+            repository: repository,
+            dashboard: true,
+          ),
         ),
         '/products': (_) => AuthGate(
           authService: auth,
-          child: ProductsScreen(repository: products),
+          child: _UserInventory(
+            auth: auth,
+            repository: repository,
+            dashboard: false,
+          ),
         ),
+      },
+    );
+  }
+}
+
+/// Resuelve el repositorio después de comprobar la sesión activa.
+class _UserInventory extends StatefulWidget {
+  const _UserInventory({
+    required this.auth,
+    required this.repository,
+    required this.dashboard,
+  });
+  final AuthService auth;
+  final ProductRepository? repository;
+  final bool dashboard;
+  @override
+  State<_UserInventory> createState() => _UserInventoryState();
+}
+
+class _UserInventoryState extends State<_UserInventory> {
+  String? _uid;
+  Future<ProductRepository>? _loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final uid = widget.auth.userId;
+    if (uid == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_uid != uid) {
+      _uid = uid;
+      _loading = widget.repository == null
+          ? repositoryForUser(uid)
+          : Future.value(widget.repository!);
+    }
+    return FutureBuilder<ProductRepository>(
+      future: _loading,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () =>
+                    setState(() => _loading = repositoryForUser(uid)),
+                child: const Text('No se pudo abrir el inventario. Reintentar'),
+              ),
+            ),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        return widget.dashboard
+            ? DashboardScreen(
+                repository: snapshot.data!,
+                authService: widget.auth,
+              )
+            : ProductsScreen(repository: snapshot.data!);
       },
     );
   }

@@ -16,6 +16,9 @@ class TestAuthService implements AuthService {
   bool get isSignedIn => _signedIn;
 
   @override
+  String? get userId => _signedIn ? "test-user" : null;
+
+  @override
   Stream<bool> get authStateChanges => _changes.stream;
 
   @override
