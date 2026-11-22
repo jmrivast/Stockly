@@ -13,9 +13,15 @@ class FailingRepository extends InMemoryProductRepository {
 
 Future<void> fill(WidgetTester tester, {String name = 'Café nuevo'}) async {
   await tester.pumpAndSettle();
-  await tester.tap(find.byType(DropdownButtonFormField<String>));
+  final category = find.byType(DropdownButtonFormField<String>);
+  await tester.ensureVisible(category);
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Alimentos').last);
+  expect(category.hitTestable(), findsOneWidget);
+  await tester.tap(category);
+  await tester.pumpAndSettle();
+  final option = find.text('Alimentos').hitTestable();
+  expect(option, findsOneWidget);
+  await tester.tap(option);
   await tester.pumpAndSettle();
   for (final field in {'name': name, 'price': '12,50', 'stock': '3'}.entries) {
     await tester.enterText(
@@ -91,6 +97,9 @@ void main() {
       find.byKey(const Key('product-stock')),
       '9223372036854775807',
     );
+    await tester.ensureVisible(find.byTooltip('Aumentar cantidad'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Aumentar cantidad').hitTestable(), findsOneWidget);
     await tester.tap(find.byTooltip('Aumentar cantidad'));
     expect(
       tester

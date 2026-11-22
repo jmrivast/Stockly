@@ -6,16 +6,22 @@ Widget text(
   String s, {
   double size = 14,
   FontWeight weight = FontWeight.w400,
-  Color color = dark,
+  Color? color,
   TextAlign align = TextAlign.center,
-}) => Text(
-  s,
-  textAlign: align,
-  style: TextStyle(
-    fontSize: size,
-    fontWeight: weight,
-    color: color,
-    height: 1.4,
+}) => Builder(
+  builder: (context) => Text(
+    s,
+    textAlign: align,
+    style: TextStyle(
+      fontSize: size,
+      fontWeight: weight,
+      color:
+          color ??
+          (Theme.of(context).brightness == Brightness.dark
+              ? Colors.white
+              : dark),
+      height: 1.4,
+    ),
   ),
 );
 
@@ -96,18 +102,14 @@ class _MarkPainter extends CustomPainter {
 
 class StockCard extends StatelessWidget {
   final List<Widget> children;
-  final Color color;
-  const StockCard({
-    super.key,
-    required this.children,
-    this.color = Colors.white,
-  });
+  final Color? color;
+  const StockCard({super.key, required this.children, this.color});
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     decoration: BoxDecoration(
-      color: color,
+      color: color ?? Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(16),
     ),
     child: Column(
@@ -128,13 +130,13 @@ class StockNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) => NavigationBar(
     selectedIndex: selected,
-    backgroundColor: background,
-    indicatorColor: soft,
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    indicatorColor: Theme.of(context).colorScheme.surfaceContainerHighest,
     onDestinationSelected: (i) {
       if (i != selected) {
         Navigator.pushReplacementNamed(
           context,
-          i == 0 ? '/dashboard' : '/products',
+          ['/dashboard', '/products', '/sales'][i],
         );
       }
     },
@@ -146,6 +148,10 @@ class StockNavigation extends StatelessWidget {
       NavigationDestination(
         icon: Icon(Icons.inventory_2_outlined),
         label: 'Productos',
+      ),
+      NavigationDestination(
+        icon: Icon(Icons.receipt_long_outlined),
+        label: 'Ventas',
       ),
     ],
   );
