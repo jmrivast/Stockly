@@ -1,0 +1,79 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+class ProfileAvatar extends StatelessWidget {
+  const ProfileAvatar({
+    super.key,
+    required this.imagePath,
+    required this.onPhotoSelected,
+    required this.onRemove,
+    this.enabled = true,
+  });
+
+  final String? imagePath;
+  final ValueChanged<XFile> onPhotoSelected;
+  final VoidCallback onRemove;
+  final bool enabled;
+
+  Future<void> _choose(ImageSource source) async {
+    try {
+      final photo = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 640,
+        imageQuality: 82,
+      );
+      if (photo != null) {
+        onPhotoSelected(photo);
+      }
+    } catch (_) {
+      // Si el sistema deniega el permiso, se mantiene la foto anterior.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      CircleAvatar(
+        radius: 46,
+        backgroundColor: const Color(0xFFE9F4EF),
+        child: ClipOval(
+          child: imagePath == null
+              ? const Icon(Icons.person_outline, size: 52)
+              : Image.file(
+                  File(imagePath!),
+                  key: ValueKey(imagePath),
+                  width: 92,
+                  height: 92,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) =>
+                      const Icon(Icons.person_outline, size: 52),
+                ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        children: [
+          TextButton.icon(
+            onPressed: enabled ? () => _choose(ImageSource.gallery) : null,
+            icon: const Icon(Icons.photo_library_outlined),
+            label: const Text('Galería'),
+          ),
+          TextButton.icon(
+            onPressed: enabled ? () => _choose(ImageSource.camera) : null,
+            icon: const Icon(Icons.camera_alt_outlined),
+            label: const Text('Cámara'),
+          ),
+          if (imagePath != null)
+            TextButton(
+              onPressed: enabled ? onRemove : null,
+              child: const Text('Quitar'),
+            ),
+        ],
+      ),
+    ],
+  );
+}

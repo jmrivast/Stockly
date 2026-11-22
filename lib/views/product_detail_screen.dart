@@ -5,6 +5,7 @@ import '../models/product.dart';
 import '../repositories/product_repository.dart';
 import 'edit_product_screen.dart';
 import 'shared.dart';
+import 'product_photo_picker.dart';
 
 /// Consulta por id para mostrar los datos persistidos también después de editar.
 class ProductDetailScreen extends StatefulWidget {
@@ -81,7 +82,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         }
         return PageBody(
           children: [
-            const StocklyMark(size: 76, alignment: Alignment.center),
+            Center(
+              child: ProductPhoto(
+                imagePath: product.imagePath,
+                width: 180,
+                height: 180,
+              ),
+            ),
             text(product.name, size: 25, weight: FontWeight.w700),
             text(product.category, color: muted),
             Center(
@@ -96,14 +103,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               children: [
                 _infoRow(
                   'Precio de venta',
-                  'RD\$ ${product.price.toStringAsFixed(2)}',
+                  'RD\$ ${product.price.toStringAsFixed(2)} ${product.priceLabel}',
                 ),
                 const Divider(),
-                _infoRow('Stock actual', '${product.stock} unidades'),
+                _infoRow('Stock actual', product.stockLabel),
                 const Divider(),
-                _infoRow('Stock mínimo', '${product.minimum} unidades'),
+                _infoRow('Stock mínimo', product.minimumLabel),
               ],
             ),
+            if (product.saleType == SaleType.size)
+              StockCard(
+                children: [
+                  const Text(
+                    'Existencias por talla',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  for (final v in product.variants)
+                    _infoRow(v.label, '${v.stock} unidades'),
+                ],
+              ),
             if (product.lowStock)
               StockCard(
                 color: const Color(0xFFFFF4E5),

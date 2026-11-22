@@ -30,11 +30,15 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   sqflite: ^2.4.6
   path: ^1.9.1
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
+  image_picker: ^1.2.4
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

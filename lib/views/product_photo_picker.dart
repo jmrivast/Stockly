@@ -1,0 +1,102 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+
+class ProductPhotoPicker extends StatelessWidget {
+  const ProductPhotoPicker({
+    super.key,
+    this.path,
+    this.picked,
+    required this.onSelected,
+    required this.onRemove,
+    this.enabled = true,
+  });
+  final String? path;
+  final XFile? picked;
+  final ValueChanged<XFile> onSelected;
+  final VoidCallback onRemove;
+  final bool enabled;
+
+  Future<void> _choose(ImageSource source) async {
+    final image = await ImagePicker().pickImage(
+      source: source,
+      maxWidth: 1100,
+      imageQuality: 75,
+    );
+    if (image != null) onSelected(image);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ProductPhoto(
+        imagePath: picked?.path ?? path,
+        height: 145,
+        width: double.infinity,
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        children: [
+          OutlinedButton.icon(
+            onPressed: enabled ? () => _choose(ImageSource.gallery) : null,
+            icon: const Icon(Icons.photo_library_outlined),
+            label: const Text('Elegir foto'),
+          ),
+          OutlinedButton.icon(
+            onPressed: enabled ? () => _choose(ImageSource.camera) : null,
+            icon: const Icon(Icons.camera_alt_outlined),
+            label: const Text('Tomar foto'),
+          ),
+          if (path != null || picked != null)
+            TextButton(
+              onPressed: enabled ? onRemove : null,
+              child: const Text('Quitar foto'),
+            ),
+        ],
+      ),
+    ],
+  );
+}
+
+class ProductPhoto extends StatelessWidget {
+  const ProductPhoto({
+    super.key,
+    this.imagePath,
+    this.height = 72,
+    this.width = 72,
+  });
+  final String? imagePath;
+  final double height;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholder = Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: const Color(0xFFE7F3ED),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: const Icon(
+        Icons.add_a_photo_outlined,
+        color: Color(0xFF22775D),
+        size: 38,
+      ),
+    );
+    if (imagePath == null || imagePath!.isEmpty) return placeholder;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Image.file(
+        File(imagePath!),
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => placeholder,
+      ),
+    );
+  }
+}

@@ -20,5 +20,7 @@ class DashboardController {
       List.unmodifiable(products.where((p) => p.lowStock));
 
   // Unidades totales disponibles.
-  int get totalUnits => products.fold<int>(0, (sum, p) => sum + p.stock);
+  int get totalUnits => products
+      .where((p) => p.saleType != SaleType.weight)
+      .fold<int>(0, (sum, p) => sum + p.stock);
 }

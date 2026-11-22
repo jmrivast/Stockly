@@ -13,6 +13,8 @@ String authErrorMessage(Object error) {
       case 'wrong-password':
       case 'user-not-found':
         return 'Correo o contraseña incorrectos.';
+      case 'requires-recent-login':
+        return 'Por seguridad, cierra sesión y vuelve a ingresar para cambiar el correo.';
       case 'network-request-failed':
         return 'No hay conexión a internet. Inténtalo nuevamente.';
       case 'too-many-requests':

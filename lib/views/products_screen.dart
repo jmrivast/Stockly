@@ -1,5 +1,6 @@
 import 'product_detail_screen.dart';
 import 'product_filter_summary.dart';
+import 'product_photo_picker.dart';
 
 import 'package:flutter/material.dart';
 
@@ -322,6 +323,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   children: [
                     Row(
                       children: [
+                        ProductPhoto(
+                          imagePath: product.imagePath,
+                          width: 56,
+                          height: 56,
+                        ),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -340,14 +347,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                               ),
 
                               Text(
-                                'RD\$\u00a0${product.price.toStringAsFixed(2)}',
+                                'RD\$\u00a0${product.price.toStringAsFixed(2)} ${product.priceLabel}',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: muted,
                                 ),
                               ),
                               text(
-                                '${product.stock} unidades'
+                                '${product.stockLabel}'
                                 '${product.lowStock ? ' · Stock bajo' : ''}',
                                 align: TextAlign.left,
                                 size: 12,

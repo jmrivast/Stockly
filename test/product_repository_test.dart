@@ -17,40 +17,108 @@ Product sample({int? id, String name = 'Café', int stock = 4}) => Product(
 
 void main() {
   sqfliteFfiInit();
-  test('Migración conserva productos y categorías al reabrir', () async {
-    final directory = await Directory.systemTemp.createTemp(
-      'stockly_migration_',
+  for (final oldVersion in [1, 2]) {
+    test(
+      'Migración v$oldVersion a v3 conserva productos y categorías al reabrir',
+      () async {
+        final directory = await Directory.systemTemp.createTemp(
+          'stockly_migration_',
+        );
+        addTearDown(() => directory.delete(recursive: true));
+        final file = path.join(directory.path, 'old.db');
+        // Datos del esquema antiguo, independientes del modelo actual de v3.
+        const legacyProduct = {
+          'id': 1,
+          'name': 'Café',
+          'category': 'Alimentos',
+          'price': 12.5,
+          'stock': 4,
+          'minimum': 7,
+        };
+        final old = await databaseFactoryFfi.openDatabase(
+          file,
+          options: OpenDatabaseOptions(
+            version: oldVersion,
+            onCreate: (db, _) async {
+              await db.execute('''CREATE TABLE products (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL CHECK(length(trim(name)) > 0),
+              category TEXT NOT NULL CHECK(length(trim(category)) > 0),
+              price REAL NOT NULL CHECK(price >= 0),
+              stock INTEGER NOT NULL CHECK(stock >= 0),
+              minimum INTEGER NOT NULL DEFAULT 5 CHECK(minimum >= 0)
+            )''');
+              await db.insert('products', legacyProduct);
+              if (oldVersion == 2) {
+                await db.execute('''CREATE TABLE categories (
+              name TEXT PRIMARY KEY COLLATE NOCASE NOT NULL
+              CHECK(length(trim(name)) > 0)
+            )''');
+                await db.insert('categories', {'name': 'Alimentos'});
+                // También debe conservar una categoría que no tenga productos.
+                await db.insert('categories', {'name': 'Hogar'});
+              }
+            },
+          ),
+        );
+        await old.close();
+        final helper = DatabaseHelper(
+          factory: databaseFactoryFfi,
+          databasePath: file,
+        );
+        addTearDown(helper.close);
+        final repo = SqliteProductRepository(helper);
+        final db = await helper.database;
+        expect(await db.getVersion(), 3);
+        const migratedProduct = {
+          ...legacyProduct,
+          'sale_type': 'unit',
+          'weight_unit': 'lb',
+          'image_path': null,
+        };
+        expect(await db.query('products'), [migratedProduct]);
+        expect((await repo.findById(1))!.toMap(), migratedProduct);
+        expect((await repo.findById(1))!.variants, isEmpty);
+        for (final table in {
+          'product_variants': ['id', 'product_id', 'label', 'stock'],
+          'sales': ['id', 'created_at', 'total_cents'],
+          'sale_items': [
+            'id',
+            'sale_id',
+            'product_id',
+            'product_name',
+            'sale_type',
+            'variant_label',
+            'quantity',
+            'unit_price',
+            'subtotal_cents',
+          ],
+        }.entries) {
+          final columns = await db.rawQuery('PRAGMA table_info(${table.key})');
+          expect(columns.map((column) => column['name']), table.value);
+        }
+        expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+        expect(await repo.getCategories(), [
+          'Alimentos',
+          if (oldVersion == 2) 'Hogar',
+        ]);
+        await repo.addCategory(' Bebidas ');
+        await expectLater(repo.addCategory('bebidas'), throwsArgumentError);
+        await expectLater(repo.addCategory(' '), throwsArgumentError);
+        await helper.close();
+        expect(await repo.getCategories(), [
+          'Alimentos',
+          'Bebidas',
+          if (oldVersion == 2) 'Hogar',
+        ]);
+        expect(await (await helper.database).getVersion(), 3);
+        expect(await (await helper.database).query('products'), [
+          migratedProduct,
+        ]);
+        expect((await repo.findById(1))!.toMap(), migratedProduct);
+      },
     );
-    addTearDown(() => directory.delete(recursive: true));
-    final file = path.join(directory.path, 'old.db');
-    final old = await databaseFactoryFfi.openDatabase(
-      file,
-      options: OpenDatabaseOptions(
-        version: 1,
-        onCreate: (db, _) async {
-          await db.execute(
-            'CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL, stock INTEGER, minimum INTEGER)',
-          );
-          await db.insert('products', sample(id: 1).toMap());
-        },
-      ),
-    );
-    await old.close();
-    final helper = DatabaseHelper(
-      factory: databaseFactoryFfi,
-      databasePath: file,
-    );
-    addTearDown(helper.close);
-    final repo = SqliteProductRepository(helper);
-    expect(await repo.getCategories(), ['Alimentos']);
-    expect((await repo.findById(1))!.stock, 4);
-    await repo.addCategory(' Bebidas ');
-    await expectLater(repo.addCategory('bebidas'), throwsArgumentError);
-    await expectLater(repo.addCategory(' '), throwsArgumentError);
-    await helper.close();
-    expect(await repo.getCategories(), ['Alimentos', 'Bebidas']);
-    expect((await repo.findById(1))!.name, sample().name);
-  });
+  }
   for (final persistent in [false, true]) {
     test('CRUD ${persistent ? 'SQLite' : 'temporal'}', () async {
       final helper = DatabaseHelper(

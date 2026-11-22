@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../repositories/product_repository.dart';
+import 'category_delete_dialog.dart';
 
 /// Catálogo compartido por los formularios de alta y edición.
 class CategoriesScreen extends StatefulWidget {
@@ -45,6 +46,29 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               : 'No se pudo guardar. Intenta nuevamente.',
         );
       }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _remove(String name) async {
+    if (_saving) return;
+    final confirmed = await confirmCategoryDeletion(context, name);
+    if (!mounted || !confirmed) return;
+    setState(() => _saving = true);
+    try {
+      await widget.repository.deleteCategory(name);
+      if (!mounted) return;
+      setState(() => _categories = widget.repository.getCategories());
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Categoría eliminada.')));
+    } catch (error) {
+      if (!mounted) return;
+      final message = error is StateError
+          ? error.message.toString()
+          : 'No se pudo eliminar la categoría.';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -99,6 +123,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   ListTile(
                     leading: const Icon(Icons.category_outlined),
                     title: Text(name),
+                    trailing: IconButton(
+                      key: Key('delete-category-$name'),
+                      tooltip: 'Eliminar categoría $name',
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: _saving ? null : () => _remove(name),
+                    ),
                   ),
               ],
             );

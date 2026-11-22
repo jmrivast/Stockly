@@ -1,4 +1,3 @@
-import 'categories_screen.dart';
 import '../controllers/dashboard_controller.dart';
 import '../services/auth_service.dart';
 import '../services/auth_error_message.dart';
@@ -88,14 +87,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 IconButton(
                   tooltip: 'Configuración',
                   icon: const Icon(Icons.settings_outlined),
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => CategoriesScreen(
-                        repository: widget.repository ?? appProductRepository,
-                      ),
-                    ),
-                  ),
+                  onPressed: () => Navigator.pushNamed(context, '/settings'),
                 ),
               ],
             ),
@@ -115,7 +107,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   text(product.name, weight: FontWeight.w600),
                   text(
-                    '${product.stock} unidades · Necesita reposición',
+                    '${product.stockLabel} · Necesita reposición',
                     color: warning,
                   ),
                   TextButton.icon(
@@ -174,6 +166,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               },
               child: const Text('Gestionar productos'),
             ),
+            OutlinedButton.icon(
+              onPressed: () async {
+                await Navigator.pushNamed(context, '/sales');
+                if (mounted) setState(_reload);
+              },
+              icon: const Icon(Icons.receipt_long_outlined),
+              label: const Text('Registrar venta'),
+            ),
           ],
         ),
       );
@@ -183,7 +183,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
