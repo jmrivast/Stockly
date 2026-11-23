@@ -1,4 +1,8 @@
 import 'product_detail_screen.dart';
+
+import 'dart:async';
+
+import '../repositories/firestore_product_repository.dart';
 import 'product_filter_summary.dart';
 import 'product_photo_picker.dart';
 
@@ -23,6 +27,7 @@ class ProductsScreen extends StatefulWidget {
 }
 
 class _ProductsScreenState extends State<ProductsScreen> {
+  StreamSubscription? _changes;
   late final ProductListController _controller;
   final _search = TextEditingController();
 
@@ -34,10 +39,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
     super.initState();
     _controller = ProductListController(_repository);
     _controller.loadProducts();
+    if (_repository case final FirestoreProductRepository remote) {
+      _changes = remote.products.snapshots().listen(
+        (_) => _controller.loadProducts(),
+      );
+    }
   }
 
   @override
   void dispose() {
+    _changes?.cancel();
     _search.dispose();
     _controller.dispose();
     super.dispose();

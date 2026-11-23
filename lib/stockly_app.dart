@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import 'dart:async';
 
 import 'config/app_config.dart';
 import 'models/app_appearance.dart';
 import 'repositories/product_repository.dart';
 import 'repositories/settings_repository.dart';
+import 'repositories/firestore_settings_repository.dart';
+import 'config/remote_data_config.dart';
 import 'services/auth_service.dart';
 import 'views/auth_gate.dart';
 import 'views/home_screen.dart';
@@ -38,15 +44,30 @@ class _MyAppState extends State<MyApp> {
   late final AuthService _auth;
   late final SettingsRepository _settings;
   AppAppearance _appearance = const AppAppearance();
+  StreamSubscription<bool>? _authChanges;
 
   @override
   void initState() {
     super.initState();
     _auth = widget.authService ?? FirebaseAuthService();
-    _settings = widget.settingsRepository ?? FileSettingsRepository();
+    _settings =
+        widget.settingsRepository ??
+        (remoteDataEnabled && widget.authService == null
+            ? FirestoreSettingsRepository(
+                FirebaseFirestore.instance,
+                FirebaseAuth.instance,
+              )
+            : FileSettingsRepository());
+    _authChanges = _auth.authStateChanges.listen((_) => _loadAppearance());
     if (widget.authService == null || widget.settingsRepository != null) {
       _loadAppearance();
     }
+  }
+
+  @override
+  void dispose() {
+    _authChanges?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadAppearance() async {

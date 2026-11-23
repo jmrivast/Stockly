@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../services/product_image_service.dart';
+
 class ProfileAvatar extends StatelessWidget {
   const ProfileAvatar({
     super.key,
@@ -21,8 +23,8 @@ class ProfileAvatar extends StatelessWidget {
     try {
       final photo = await ImagePicker().pickImage(
         source: source,
-        maxWidth: 640,
-        imageQuality: 82,
+        maxWidth: 400,
+        imageQuality: 65,
       );
       if (photo != null) {
         onPhotoSelected(photo);
@@ -41,15 +43,27 @@ class ProfileAvatar extends StatelessWidget {
         child: ClipOval(
           child: imagePath == null
               ? const Icon(Icons.person_outline, size: 52)
-              : Image.file(
-                  File(imagePath!),
-                  key: ValueKey(imagePath),
-                  width: 92,
-                  height: 92,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) =>
-                      const Icon(Icons.person_outline, size: 52),
-                ),
+              : (imagePath!.startsWith('users/')
+                    ? FutureBuilder(
+                        future: loadUserImage(imagePath!),
+                        builder: (context, snapshot) => snapshot.data == null
+                            ? const Icon(Icons.person_outline, size: 52)
+                            : Image.memory(
+                                snapshot.data!,
+                                width: 92,
+                                height: 92,
+                                fit: BoxFit.cover,
+                              ),
+                      )
+                    : Image.file(
+                        File(imagePath!),
+                        key: ValueKey(imagePath),
+                        width: 92,
+                        height: 92,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) =>
+                            const Icon(Icons.person_outline, size: 52),
+                      )),
         ),
       ),
       const SizedBox(height: 8),

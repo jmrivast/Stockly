@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'dart:async';
+
 import '../config/app_config.dart';
 import '../models/product.dart';
 import '../models/sale.dart';
 import '../repositories/product_repository.dart';
 import '../repositories/sale_repository.dart';
+import '../repositories/firestore_product_repository.dart';
+import '../repositories/firestore_sale_repository.dart';
 import 'shared.dart';
 
 class SalesScreen extends StatefulWidget {
@@ -17,6 +21,7 @@ class SalesScreen extends StatefulWidget {
 }
 
 class _SalesScreenState extends State<SalesScreen> {
+  final List<StreamSubscription> _changes = [];
   final _quantity = TextEditingController(text: '1');
   List<Product> _products = [];
   List<Sale> _history = [];
@@ -32,6 +37,12 @@ class _SalesScreenState extends State<SalesScreen> {
   void initState() {
     super.initState();
     _reload();
+    if (widget.products case final FirestoreProductRepository remote) {
+      _changes.add(remote.products.snapshots().listen((_) => _reload()));
+    }
+    if (widget.sales case final FirestoreSaleRepository remoteSales) {
+      _changes.add(remoteSales.sales.snapshots().listen((_) => _reload()));
+    }
   }
 
   Future<void> _reload() async {
@@ -64,6 +75,9 @@ class _SalesScreenState extends State<SalesScreen> {
 
   @override
   void dispose() {
+    for (final subscription in _changes) {
+      subscription.cancel();
+    }
     _quantity.dispose();
     super.dispose();
   }
