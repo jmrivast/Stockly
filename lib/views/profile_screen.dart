@@ -81,9 +81,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       Navigator.pop(context);
     } catch (error) {
       if (mounted) {
-        _message(
-          error is StateError ? error.message : authErrorMessage(error),
-        );
+        _message(error is StateError ? error.message : authErrorMessage(error));
       }
     } finally {
       if (mounted) {

@@ -17,12 +17,6 @@ Future<void> migrateLocalInventory(FirestoreProductRepository remote) async {
   final marker = remote.user.collection('meta').doc('sqliteMigration');
   final state = await marker.get();
   if (state.data()?['status'] == 'complete') return;
-  if (!state.exists && (await remote.products.limit(1).get()).docs.isNotEmpty) {
-    throw StateError(
-      'Ya hay datos remotos. La importación local necesita revisión para evitar sobrescribirlos.',
-    );
-  }
-  if (!state.exists) await marker.set({'status': 'importing'});
 
   final helper = DatabaseHelper(databasePath: file);
   try {
@@ -30,15 +24,35 @@ Future<void> migrateLocalInventory(FirestoreProductRepository remote) async {
     final products = await local.getAll();
     final categories = await local.getCategories();
     final sales = await SqliteSaleRepository(helper).getSales();
+    // Una base SQLite vacía en otro dispositivo no debe bloquear la cuenta remota.
+    if (products.isEmpty && categories.isEmpty && sales.isEmpty) return;
+    if (!state.exists &&
+        ((await remote.products.limit(1).get()).docs.isNotEmpty ||
+            (await remote.user.collection('sales').limit(1).get())
+                .docs
+                .isNotEmpty ||
+            (await remote.categories.limit(1).get()).docs.isNotEmpty)) {
+      throw StateError(
+        'Ya hay datos remotos. La importación local necesita revisión para evitar sobrescribirlos.',
+      );
+    }
+    if (!state.exists) await marker.set({'status': 'importing'});
     var maxProductId = 0;
     var maxSaleId = 0;
+    var skippedImages = 0;
     for (final product in products) {
       maxProductId = product.id! > maxProductId ? product.id! : maxProductId;
       var imagePath = product.imagePath;
       if (imagePath != null &&
           !imagePath.startsWith('users/') &&
           await File(imagePath).exists()) {
-        imagePath = await uploadUserImage(remote.uid, File(imagePath));
+        if (await File(imagePath).length() <= maxImageBytes) {
+          imagePath = await uploadUserImage(remote.uid, File(imagePath));
+        } else {
+          // Conserva la foto original en SQLite; se podrá volver a subir al editar.
+          imagePath = null;
+          skippedImages++;
+        }
       }
       final data = remote.toDocument(product);
       data['image_path'] = imagePath;
@@ -71,6 +85,7 @@ Future<void> migrateLocalInventory(FirestoreProductRepository remote) async {
     await marker.set({
       'status': 'complete',
       'completedAt': DateTime.now().toUtc().toIso8601String(),
+      'skippedImages': skippedImages,
     });
   } finally {
     await helper.close();
