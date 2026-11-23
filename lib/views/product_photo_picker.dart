@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../services/product_image_service.dart';
+
 class ProductPhotoPicker extends StatelessWidget {
   const ProductPhotoPicker({
     super.key,
@@ -21,8 +23,8 @@ class ProductPhotoPicker extends StatelessWidget {
   Future<void> _choose(ImageSource source) async {
     final image = await ImagePicker().pickImage(
       source: source,
-      maxWidth: 1100,
-      imageQuality: 75,
+      maxWidth: 640,
+      imageQuality: 65,
     );
     if (image != null) onSelected(image);
   }
@@ -90,13 +92,25 @@ class ProductPhoto extends StatelessWidget {
     if (imagePath == null || imagePath!.isEmpty) return placeholder;
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
-      child: Image.file(
-        File(imagePath!),
-        width: width,
-        height: height,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => placeholder,
-      ),
+      child: (imagePath!.startsWith('users/')
+          ? FutureBuilder(
+              future: loadUserImage(imagePath!),
+              builder: (context, snapshot) => snapshot.data == null
+                  ? placeholder
+                  : Image.memory(
+                      snapshot.data!,
+                      width: width,
+                      height: height,
+                      fit: BoxFit.cover,
+                    ),
+            )
+          : Image.file(
+              File(imagePath!),
+              width: width,
+              height: height,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => placeholder,
+            )),
     );
   }
 }

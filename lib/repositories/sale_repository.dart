@@ -2,6 +2,8 @@ import '../data/database_helper.dart';
 import '../models/product.dart';
 import '../models/sale.dart';
 import 'product_repository.dart';
+import 'firestore_product_repository.dart';
+import 'firestore_sale_repository.dart';
 
 abstract class SaleRepository {
   Future<Sale> registerSale(List<SaleItemInput> items);
@@ -11,6 +13,9 @@ abstract class SaleRepository {
 final _demoSales = Expando<InMemorySaleRepository>('stocklySales');
 
 SaleRepository saleRepositoryFor(ProductRepository products) {
+  if (products is FirestoreProductRepository) {
+    return FirestoreSaleRepository(products);
+  }
   if (products is SqliteProductRepository) {
     return SqliteSaleRepository(products.helper);
   }

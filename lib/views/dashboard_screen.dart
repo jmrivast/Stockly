@@ -1,4 +1,8 @@
 import '../controllers/dashboard_controller.dart';
+
+import 'dart:async';
+
+import '../repositories/firestore_product_repository.dart';
 import '../services/auth_service.dart';
 import '../services/auth_error_message.dart';
 import 'product_detail_screen.dart';
@@ -21,10 +25,22 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   late Future<List<Product>> _loading;
+  StreamSubscription? _changes;
   @override
   void initState() {
     super.initState();
     _reload();
+    if (widget.repository case final FirestoreProductRepository remote) {
+      _changes = remote.products.snapshots().listen((_) {
+        if (mounted) setState(_reload);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _changes?.cancel();
+    super.dispose();
   }
 
   void _reload() {

@@ -173,8 +173,9 @@ class _ProductFormState extends State<ProductForm> {
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
       if (!mounted) return;
-      final message = error is ArgumentError
-          ? '${error.message}'
+      final message = error is StateError &&
+              error.message == 'El producto ya no existe.'
+          ? error.message
           : 'No se pudo guardar el producto. Intenta nuevamente.';
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));

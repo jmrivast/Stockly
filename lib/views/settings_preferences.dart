@@ -34,7 +34,12 @@ class SettingsPreferences extends StatelessWidget {
             }
           },
         ),
-        const SizedBox(height: 12),
+        const Padding(
+          padding: EdgeInsets.only(top: 8, bottom: 12),
+          child: Text(
+            'El idioma cambia la configuración y los controles del sistema. El inventario y las ventas permanecen en español.',
+          ),
+        ),
         DropdownButtonFormField<ThemeMode>(
           key: const Key('settings-theme'),
           initialValue: value.themeMode,
