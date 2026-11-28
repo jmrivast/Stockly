@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stockly_v2/config/app_config.dart';
 import 'package:stockly_v2/models/product.dart';
 import 'package:stockly_v2/repositories/product_repository.dart';
+import 'package:stockly_v2/views/product_photo_picker.dart';
 import 'package:stockly_v2/views/products_screen.dart';
 
 double contrast(Color first, Color second) {
@@ -42,10 +43,15 @@ void main() {
     await tester.ensureVisible(name);
     expect(name, findsOneWidget);
     expect(tester.takeException(), isNull);
-
-    await tester.tap(
-      find.byTooltip('Opciones de Croissant de mantequilla artesanal'),
+    final menu = find.byTooltip(
+      'Opciones de Croissant de mantequilla artesanal',
     );
+    expect(
+      tester.getCenter(find.byType(ProductPhoto)).dy,
+      closeTo(tester.getCenter(menu).dy, 1),
+    );
+
+    await tester.tap(menu);
     await tester.pumpAndSettle();
     expect(find.text('Detalles'), findsOneWidget);
     expect(find.text('Editar'), findsOneWidget);

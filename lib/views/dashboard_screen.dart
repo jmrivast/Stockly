@@ -131,22 +131,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     color: appWarning(context),
                     align: TextAlign.left,
                   ),
-                  TextButton.icon(
-                    onPressed: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ProductDetailScreen(
-                            repository:
-                                widget.repository ?? appProductRepository,
-                            productId: product.id!,
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                      onPressed: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ProductDetailScreen(
+                              repository:
+                                  widget.repository ?? appProductRepository,
+                              productId: product.id!,
+                            ),
                           ),
-                        ),
-                      );
-                      if (mounted) setState(_reload);
-                    },
-                    icon: const Icon(Icons.chevron_right),
-                    label: const Text('Ver detalle'),
+                        );
+                        if (mounted) setState(_reload);
+                      },
+                      icon: const Icon(Icons.chevron_right),
+                      label: const Text('Ver detalle'),
+                    ),
                   ),
                 ],
               ),

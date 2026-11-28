@@ -343,7 +343,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   child: StockCard(
                     children: [
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           ProductPhoto(
                             imagePath: product.imagePath,

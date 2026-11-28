@@ -36,6 +36,14 @@ void main() {
     await tester.pumpAndSettle();
     final detail = find.text('Ver detalle');
     await tester.ensureVisible(detail);
+    final detailButton = find.ancestor(
+      of: detail,
+      matching: find.byType(TextButton),
+    );
+    expect(
+      tester.getTopLeft(detailButton).dx,
+      tester.getTopLeft(find.text('Pan')).dx,
+    );
     await tester.tap(detail);
     await tester.pumpAndSettle();
     expect(find.text('Detalle de producto'), findsOneWidget);
