@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../config/app_config.dart';
-
 Widget text(
   String s, {
   double size = 14,
@@ -15,11 +13,7 @@ Widget text(
     style: TextStyle(
       fontSize: size,
       fontWeight: weight,
-      color:
-          color ??
-          (Theme.of(context).brightness == Brightness.dark
-              ? Colors.white
-              : dark),
+      color: color ?? Theme.of(context).colorScheme.onSurface,
       height: 1.4,
     ),
   ),
@@ -65,17 +59,22 @@ class StocklyMark extends StatelessWidget {
     alignment: alignment,
     child: SizedBox.square(
       dimension: size,
-      child: CustomPaint(painter: _MarkPainter()),
+      child: CustomPaint(
+        painter: _MarkPainter(Theme.of(context).colorScheme.primary),
+      ),
     ),
   );
 }
 
 class _MarkPainter extends CustomPainter {
+  const _MarkPainter(this.color);
+  final Color color;
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 64, size.height / 64);
     final p = Paint()
-      ..color = primary
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round;
@@ -97,7 +96,8 @@ class _MarkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _MarkPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class StockCard extends StatelessWidget {

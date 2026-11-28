@@ -20,13 +20,25 @@ class ProductPhotoPicker extends StatelessWidget {
   final VoidCallback onRemove;
   final bool enabled;
 
-  Future<void> _choose(ImageSource source) async {
-    final image = await ImagePicker().pickImage(
-      source: source,
-      maxWidth: 640,
-      imageQuality: 65,
-    );
-    if (image != null) onSelected(image);
+  Future<void> _choose(BuildContext context, ImageSource source) async {
+    try {
+      final image = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 640,
+        imageQuality: 65,
+      );
+      if (image != null) onSelected(image);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'No se pudo abrir la foto. Revisa los permisos e intenta de nuevo.',
+            ),
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -43,12 +55,16 @@ class ProductPhotoPicker extends StatelessWidget {
         spacing: 8,
         children: [
           OutlinedButton.icon(
-            onPressed: enabled ? () => _choose(ImageSource.gallery) : null,
+            onPressed: enabled
+                ? () => _choose(context, ImageSource.gallery)
+                : null,
             icon: const Icon(Icons.photo_library_outlined),
             label: const Text('Elegir foto'),
           ),
           OutlinedButton.icon(
-            onPressed: enabled ? () => _choose(ImageSource.camera) : null,
+            onPressed: enabled
+                ? () => _choose(context, ImageSource.camera)
+                : null,
             icon: const Icon(Icons.camera_alt_outlined),
             label: const Text('Tomar foto'),
           ),
@@ -80,12 +96,12 @@ class ProductPhoto extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: const Color(0xFFE7F3ED),
+        color: Theme.of(context).colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: const Icon(
+      child: Icon(
         Icons.add_a_photo_outlined,
-        color: Color(0xFF22775D),
+        color: Theme.of(context).colorScheme.onPrimaryContainer,
         size: 38,
       ),
     );

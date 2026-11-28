@@ -30,7 +30,7 @@ class ProductFilterSummary extends StatelessWidget {
           'encontrado${singular ? '' : 's'}'
           ' · $lowStockCount con stock bajo',
           key: const Key('products-summary'),
-          style: const TextStyle(fontSize: 12, color: muted),
+          style: TextStyle(fontSize: 12, color: appMuted(context)),
         ),
         if (hasActiveFilters)
           TextButton.icon(

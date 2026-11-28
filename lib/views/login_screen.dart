@@ -70,7 +70,10 @@ class _LoginScreenState extends State<LoginScreen> {
           const SizedBox(height: 12),
           const StocklyMark(size: 56, alignment: Alignment.center),
           text('Acceso al sistema', size: 28, weight: FontWeight.w700),
-          text('Continúa para explorar tu inventario.', color: muted),
+          text(
+            'Continúa para explorar tu inventario.',
+            color: appMuted(context),
+          ),
           const SizedBox(height: 8),
           text(
             'Correo electrónico',

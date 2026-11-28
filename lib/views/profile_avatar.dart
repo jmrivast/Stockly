@@ -19,7 +19,7 @@ class ProfileAvatar extends StatelessWidget {
   final VoidCallback onRemove;
   final bool enabled;
 
-  Future<void> _choose(ImageSource source) async {
+  Future<void> _choose(BuildContext context, ImageSource source) async {
     try {
       final photo = await ImagePicker().pickImage(
         source: source,
@@ -30,7 +30,15 @@ class ProfileAvatar extends StatelessWidget {
         onPhotoSelected(photo);
       }
     } catch (_) {
-      // Si el sistema deniega el permiso, se mantiene la foto anterior.
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'No se pudo abrir la foto. Revisa los permisos e intenta de nuevo.',
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -39,7 +47,7 @@ class ProfileAvatar extends StatelessWidget {
     children: [
       CircleAvatar(
         radius: 46,
-        backgroundColor: const Color(0xFFE9F4EF),
+        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
         child: ClipOval(
           child: imagePath == null
               ? const Icon(Icons.person_outline, size: 52)
@@ -72,12 +80,16 @@ class ProfileAvatar extends StatelessWidget {
         spacing: 8,
         children: [
           TextButton.icon(
-            onPressed: enabled ? () => _choose(ImageSource.gallery) : null,
+            onPressed: enabled
+                ? () => _choose(context, ImageSource.gallery)
+                : null,
             icon: const Icon(Icons.photo_library_outlined),
             label: const Text('Galería'),
           ),
           TextButton.icon(
-            onPressed: enabled ? () => _choose(ImageSource.camera) : null,
+            onPressed: enabled
+                ? () => _choose(context, ImageSource.camera)
+                : null,
             icon: const Icon(Icons.camera_alt_outlined),
             label: const Text('Cámara'),
           ),

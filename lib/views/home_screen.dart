@@ -14,7 +14,11 @@ class HomeScreen extends StatelessWidget {
         const StocklyMark(size: 96, alignment: Alignment.center),
         const SizedBox(height: 8),
         text('Bienvenido a\nStockly', size: 32, weight: FontWeight.w700),
-        text('Tu inventario, siempre organizado.', size: 16, color: muted),
+        text(
+          'Tu inventario, siempre organizado.',
+          size: 16,
+          color: appMuted(context),
+        ),
         const SizedBox(height: 20),
         FilledButton(
           onPressed: () => Navigator.pushNamed(context, '/login'),
@@ -22,14 +26,14 @@ class HomeScreen extends StatelessWidget {
         ),
         text(
           'Organiza productos, consulta existencias\ny lleva el control de tu negocio.',
-          color: muted,
+          color: appMuted(context),
         ),
         const SizedBox(height: 48),
         text(
           'SIMPLE. CLARO. SIEMPRE A MANO.',
           size: 11,
           weight: FontWeight.w600,
-          color: primary,
+          color: Theme.of(context).colorScheme.primary,
         ),
       ],
     ),

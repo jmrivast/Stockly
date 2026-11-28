@@ -34,10 +34,15 @@ class SettingsPreferences extends StatelessWidget {
             }
           },
         ),
-        const Padding(
-          padding: EdgeInsets.only(top: 8, bottom: 12),
+        Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 12),
           child: Text(
-            'El idioma cambia la configuración y los controles del sistema. El inventario y las ventas permanecen en español.',
+            english
+                ? 'Language changes settings and system controls. Inventory and sales remain in Spanish.'
+                : 'El idioma cambia la configuración y los controles del sistema. El inventario y las ventas permanecen en español.',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
         DropdownButtonFormField<ThemeMode>(

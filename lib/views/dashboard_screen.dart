@@ -108,40 +108,49 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
             text('Panel general', size: 28, weight: FontWeight.w700),
-            text('Resumen del inventario', color: muted),
+            text('Resumen del inventario', color: appMuted(context)),
             text('Productos con stock bajo', size: 19, weight: FontWeight.w700),
             if (controller.lowStockProducts.isEmpty)
               text(
                 controller.totalProducts == 0
                     ? 'Agrega tu primer producto para comenzar.'
                     : 'Todos los productos tienen existencias suficientes.',
-                color: primary,
+                color: Theme.of(context).colorScheme.primary,
               ),
             for (final product in controller.lowStockProducts)
               StockCard(
-                color: const Color(0xFFFFF3DE),
+                color: appWarningSurface(context),
                 children: [
-                  text(product.name, weight: FontWeight.w600),
+                  text(
+                    product.name,
+                    weight: FontWeight.w600,
+                    align: TextAlign.left,
+                  ),
                   text(
                     '${product.stockLabel} · Necesita reposición',
-                    color: warning,
+                    color: appWarning(context),
+                    align: TextAlign.left,
                   ),
-                  TextButton.icon(
-                    onPressed: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ProductDetailScreen(
-                            repository:
-                                widget.repository ?? appProductRepository,
-                            productId: product.id!,
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                      onPressed: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ProductDetailScreen(
+                              repository:
+                                  widget.repository ?? appProductRepository,
+                              productId: product.id!,
+                            ),
                           ),
-                        ),
-                      );
-                      if (mounted) setState(_reload);
-                    },
-                    icon: const Icon(Icons.chevron_right),
-                    label: Text('Ver detalle de ${product.name}'),
+                        );
+                        if (mounted) setState(_reload);
+                      },
+                      icon: const Icon(Icons.chevron_right),
+                      label: const Text('Ver detalle'),
+                    ),
                   ),
                 ],
               ),
@@ -167,7 +176,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     _metric(
                       'Stock bajo',
                       '${controller.lowStockCount}',
-                      warning,
+                      appWarning(context),
                     ),
                     _metric('Unidades', '${controller.totalUnits}'),
                     _metric('Categorías', '${controller.categoryCount}'),
@@ -195,22 +204,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
       );
     },
   );
-  Widget _metric(String title, String value, [Color color = primary]) =>
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(16),
+  Widget _metric(String title, String value, [Color? color]) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        text(
+          title,
+          size: 13,
+          weight: FontWeight.w500,
+          color: appMuted(context),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            text(title, size: 13, weight: FontWeight.w500, color: muted),
-            const SizedBox(height: 4),
-            text(value, size: 25, weight: FontWeight.w700, color: color),
-            const SizedBox(height: 4),
-          ],
+        const SizedBox(height: 4),
+        text(
+          value,
+          size: 25,
+          weight: FontWeight.w700,
+          color: color ?? Theme.of(context).colorScheme.primary,
         ),
-      );
+        const SizedBox(height: 4),
+      ],
+    ),
+  );
 }

@@ -121,8 +121,10 @@ void main() {
     await save(tester);
     expect(find.text('Café nuevo'), findsOneWidget);
     expect(find.text('Producto agregado.'), findsOneWidget);
-    await tester.ensureVisible(find.byTooltip('Editar Café nuevo'));
-    await tester.tap(find.byTooltip('Editar Café nuevo'));
+    await tester.ensureVisible(find.byTooltip('Opciones de Café nuevo'));
+    await tester.tap(find.byTooltip('Opciones de Café nuevo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Editar'));
     await tester.pumpAndSettle();
     expect(find.text('12.5'), findsOneWidget);
     await tester.enterText(
@@ -147,7 +149,7 @@ void main() {
     await tester.pumpAndSettle();
     await save(tester);
     expect(find.text('Introduce un nombre.'), findsOneWidget);
-    expect(find.text('Introduce una categoría.'), findsOneWidget);
+    expect(find.text('Selecciona una categoría.'), findsOneWidget);
     await fill(tester);
     for (final value in ['-1', 'NaN', 'Infinity', 'abc']) {
       await tester.enterText(find.byKey(const Key('product-price')), value);
