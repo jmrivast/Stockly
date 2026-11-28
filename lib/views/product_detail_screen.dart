@@ -53,7 +53,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       spacing: 12,
       runSpacing: 8,
       children: [
-        Text(label, style: const TextStyle(color: muted)),
+        Text(label, style: TextStyle(color: appMuted(context))),
         Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
       ],
     ),
@@ -90,13 +90,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ),
             ),
             text(product.name, size: 25, weight: FontWeight.w700),
-            text(product.category, color: muted),
+            text(product.category, color: appMuted(context)),
             Center(
               child: Chip(
                 label: Text(product.lowStock ? 'Stock bajo' : 'Disponible'),
                 backgroundColor: product.lowStock
-                    ? const Color(0xFFFFEDD5)
-                    : soft,
+                    ? appWarningSurface(context)
+                    : Theme.of(context).colorScheme.primaryContainer,
               ),
             ),
             StockCard(
@@ -124,10 +124,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ),
             if (product.lowStock)
               StockCard(
-                color: const Color(0xFFFFF4E5),
+                color: appWarningSurface(context),
                 children: [
-                  const Icon(Icons.warning_amber_rounded, color: warning),
-                  text('Este producto necesita reposición.', color: warning),
+                  Icon(Icons.warning_amber_rounded, color: appWarning(context)),
+                  text(
+                    'Este producto necesita reposición.',
+                    color: appWarning(context),
+                  ),
                 ],
               ),
             FilledButton.icon(

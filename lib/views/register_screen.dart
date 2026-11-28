@@ -64,7 +64,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           text('Crear cuenta', size: 28, weight: FontWeight.w700),
           text(
             'Comienza a organizar el inventario de tu negocio.',
-            color: muted,
+            color: appMuted(context),
           ),
           text(
             'Correo electrónico',

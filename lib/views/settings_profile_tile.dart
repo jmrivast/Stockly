@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../models/business_profile.dart';
+import '../services/product_image_service.dart';
 import '../services/auth_service.dart';
 
 class SettingsProfileTile extends StatelessWidget {
@@ -27,17 +28,30 @@ class SettingsProfileTile extends StatelessWidget {
       return ListTile(
         key: const Key('settings-profile'),
         leading: CircleAvatar(
-          backgroundColor: const Color(0xFFE9F4EF),
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
           child: value.avatarPath == null
               ? const Icon(Icons.person_outline)
               : ClipOval(
-                  child: Image.file(
-                    File(value.avatarPath!),
-                    width: 42,
-                    height: 42,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const Icon(Icons.person_outline),
-                  ),
+                  child: value.avatarPath!.startsWith('users/')
+                      ? FutureBuilder(
+                          future: loadUserImage(value.avatarPath!),
+                          builder: (context, image) => image.data == null
+                              ? const Icon(Icons.person_outline)
+                              : Image.memory(
+                                  image.data!,
+                                  width: 42,
+                                  height: 42,
+                                  fit: BoxFit.cover,
+                                ),
+                        )
+                      : Image.file(
+                          File(value.avatarPath!),
+                          width: 42,
+                          height: 42,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) =>
+                              const Icon(Icons.person_outline),
+                        ),
                 ),
         ),
         title: Text(

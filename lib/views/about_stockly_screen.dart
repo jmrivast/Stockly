@@ -8,10 +8,14 @@ class AboutStocklyScreen extends StatelessWidget {
     appBar: AppBar(title: const Text('Acerca de Stockly')),
     body: ListView(
       padding: const EdgeInsets.all(24),
-      children: const [
-        Icon(Icons.inventory_2_outlined, size: 72, color: Color(0xFF0F766E)),
-        SizedBox(height: 12),
-        Center(
+      children: [
+        Icon(
+          Icons.inventory_2_outlined,
+          size: 72,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        const SizedBox(height: 12),
+        const Center(
           child: Text(
             'Stockly',
             style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),

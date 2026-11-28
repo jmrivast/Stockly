@@ -70,17 +70,20 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           const StocklyMark(size: 56, alignment: Alignment.center),
           text('Recuperar contraseña', size: 27, weight: FontWeight.w700),
           if (_sent) ...[
-            const Icon(
+            Icon(
               Icons.mark_email_read_outlined,
-              color: primary,
+              color: Theme.of(context).colorScheme.primary,
               size: 48,
             ),
             text(
               'Si existe una cuenta asociada a este correo, '
               'recibirás un enlace para restablecer tu contraseña.',
-              color: muted,
+              color: appMuted(context),
             ),
-            text('Revisa también tu carpeta de spam.', color: muted),
+            text(
+              'Revisa también tu carpeta de spam.',
+              color: appMuted(context),
+            ),
             FilledButton(
               onPressed: () => Navigator.pop(context),
               child: const Text('Volver al inicio de sesión'),
@@ -89,7 +92,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             text(
               'Escribe el correo de tu cuenta y te enviaremos '
               'instrucciones para cambiar tu contraseña.',
-              color: muted,
+              color: appMuted(context),
             ),
             text(
               'Correo electrónico',

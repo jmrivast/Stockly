@@ -34,7 +34,7 @@ void main() {
       MaterialApp(home: DashboardScreen(repository: repo)),
     );
     await tester.pumpAndSettle();
-    final detail = find.text('Ver detalle de Pan');
+    final detail = find.text('Ver detalle');
     await tester.ensureVisible(detail);
     await tester.tap(detail);
     await tester.pumpAndSettle();
@@ -50,7 +50,7 @@ void main() {
     expect(find.text('Disponible'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Ver detalle de Pan'), findsNothing);
+    expect(find.text('Ver detalle'), findsNothing);
     expect(
       find.text('Todos los productos tienen existencias suficientes.'),
       findsOneWidget,
@@ -68,8 +68,10 @@ void main() {
       MaterialApp(home: ProductsScreen(repository: repo)),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byTooltip('Ver detalle de Pan'));
-    await tester.tap(find.byTooltip('Ver detalle de Pan'));
+    await tester.ensureVisible(find.byTooltip('Opciones de Pan'));
+    await tester.tap(find.byTooltip('Opciones de Pan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Detalles'));
     await tester.pumpAndSettle();
     expect(find.text('Detalle de producto'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());

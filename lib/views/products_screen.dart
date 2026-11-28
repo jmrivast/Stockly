@@ -17,6 +17,8 @@ import 'add_product_screen.dart';
 import 'edit_product_screen.dart';
 import 'shared.dart';
 
+enum _ProductAction { details, edit, delete }
+
 class ProductsScreen extends StatefulWidget {
   const ProductsScreen({super.key, this.repository});
 
@@ -217,7 +219,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
               text('Productos', size: 28, weight: FontWeight.w700),
 
-              text('Consulta y organiza tu inventario.', color: muted),
+              text(
+                'Consulta y organiza tu inventario.',
+                color: appMuted(context),
+              ),
 
               FilledButton.icon(
                 onPressed: _controller.isLoading ? null : () => _openForm(),
@@ -285,7 +290,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               if (_controller.error != null)
                 StockCard(
                   children: [
-                    text(_controller.error!, color: warning),
+                    text(_controller.error!, color: appWarning(context)),
                     TextButton(
                       onPressed: () => _controller.loadProducts(),
                       child: const Text('Reintentar'),
@@ -323,117 +328,127 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       _controller.products.isEmpty
                           ? 'Pulsa Agregar producto para comenzar.'
                           : 'Prueba con otro nombre o categoría.',
-                      color: muted,
+                      color: appMuted(context),
                     ),
                   ],
                 ),
 
               // productos.
               for (final product in products)
-                StockCard(
-                  children: [
-                    Row(
-                      children: [
-                        ProductPhoto(
-                          imagePath: product.imagePath,
-                          width: 56,
-                          height: 56,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              text(
-                                product.name,
-                                size: 18,
-                                weight: FontWeight.w600,
-                                align: TextAlign.left,
-                              ),
-                              text(
-                                product.category,
-                                align: TextAlign.left,
-                                size: 12,
-                                color: muted,
-                              ),
-
-                              Text(
-                                'RD\$\u00a0${product.price.toStringAsFixed(2)} ${product.priceLabel}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: muted,
+                InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: _controller.isLoading
+                      ? null
+                      : () => _openDetail(product),
+                  child: StockCard(
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ProductPhoto(
+                            imagePath: product.imagePath,
+                            width: 56,
+                            height: 56,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                text(
+                                  product.name,
+                                  size: 16,
+                                  weight: FontWeight.w600,
+                                  align: TextAlign.left,
                                 ),
+                                text(
+                                  product.category,
+                                  align: TextAlign.left,
+                                  size: 12,
+                                  color: appMuted(context),
+                                ),
+                                Text(
+                                  _compactPrice(product),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: appMuted(context),
+                                  ),
+                                ),
+                                text(
+                                  '${_compactStock(product)}'
+                                  '${product.lowStock ? ' · Stock bajo' : ''}',
+                                  align: TextAlign.left,
+                                  size: 13,
+                                  weight: FontWeight.w500,
+                                  color: product.lowStock
+                                      ? appWarning(context)
+                                      : Theme.of(context).colorScheme.primary,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          PopupMenuButton<_ProductAction>(
+                            key: Key('product-menu-${product.id}'),
+                            tooltip: 'Opciones de ${product.name}',
+                            enabled: !_controller.isLoading,
+                            icon: const Icon(Icons.more_vert),
+                            onSelected: (action) {
+                              switch (action) {
+                                case _ProductAction.details:
+                                  _openDetail(product);
+                                case _ProductAction.edit:
+                                  _openForm(product);
+                                case _ProductAction.delete:
+                                  _confirmDelete(product);
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              const PopupMenuItem(
+                                value: _ProductAction.details,
+                                child: Text('Detalles'),
                               ),
-                              text(
-                                '${product.stockLabel}'
-                                '${product.lowStock ? ' · Stock bajo' : ''}',
-                                align: TextAlign.left,
-                                size: 12,
-                                weight: FontWeight.w500,
-                                color: product.lowStock ? warning : primary,
+                              const PopupMenuItem(
+                                value: _ProductAction.edit,
+                                child: Text('Editar'),
+                              ),
+                              PopupMenuItem(
+                                value: _ProductAction.delete,
+                                child: Text(
+                                  'Eliminar',
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            IconButton(
-                              iconSize: 20,
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(
-                                minWidth: 40,
-                                minHeight: 48,
-                              ),
-                              visualDensity: VisualDensity.compact,
-                              tooltip: 'Ver detalle de ${product.name}',
-                              onPressed: _controller.isLoading
-                                  ? null
-                                  : () => _openDetail(product),
-                              icon: const Icon(Icons.info_outline),
-                            ),
-                            IconButton(
-                              iconSize: 20,
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(
-                                minWidth: 40,
-                                minHeight: 48,
-                              ),
-                              visualDensity: VisualDensity.compact,
-                              tooltip: 'Editar ${product.name}',
-                              onPressed: _controller.isLoading
-                                  ? null
-                                  : () => _openForm(product),
-                              icon: const Icon(Icons.edit_outlined),
-                            ),
-                            IconButton(
-                              iconSize: 20,
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(
-                                minWidth: 40,
-                                minHeight: 48,
-                              ),
-                              visualDensity: VisualDensity.compact,
-                              key: Key('delete-product-${product.id}'),
-                              tooltip: 'Eliminar ${product.name}',
-                              color: Theme.of(context).colorScheme.error,
-                              onPressed: _controller.isLoading
-                                  ? null
-                                  : () => _confirmDelete(product),
-                              icon: const Icon(Icons.delete_outline),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
             ],
           ),
         );
       },
     );
+  }
+
+  String _compactPrice(Product product) {
+    final price = product.price == product.price.roundToDouble()
+        ? product.price.toStringAsFixed(0)
+        : product.price.toStringAsFixed(2);
+    return 'RD\$\u00a0$price${product.saleType == SaleType.weight ? '/lb' : ' c/u'}';
+  }
+
+  String _compactStock(Product product) {
+    if (product.saleType == SaleType.weight) {
+      return product.stockLabel.replaceFirst('.00 ', ' ');
+    }
+    if (product.saleType == SaleType.size) {
+      return '${product.stock} uds · ${product.variants.length} tallas';
+    }
+    return '${product.stock} uds';
   }
 }

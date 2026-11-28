@@ -106,15 +106,19 @@ void main() {
       MaterialApp(home: ProductsScreen(repository: repo)),
     );
     await tester.pumpAndSettle();
-    final button = find.byKey(Key('delete-product-${saved.id}'));
+    final button = find.byKey(Key('product-menu-${saved.id}'));
     await tester.ensureVisible(button);
     await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Eliminar'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
     expect(await repo.getAll(), hasLength(1));
     await tester.ensureVisible(button);
     await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Eliminar'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Eliminar'));
     await tester.pumpAndSettle();

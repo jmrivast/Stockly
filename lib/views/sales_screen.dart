@@ -117,6 +117,26 @@ class _SalesScreenState extends State<SalesScreen> {
       _message('Selecciona una talla.');
       return;
     }
+    final selectedVariant = product.variants
+        .where((v) => v.id == _variantId)
+        .firstOrNull;
+    if (product.saleType == SaleType.size && selectedVariant == null) {
+      _message('La talla ya no está disponible. Selecciona otra.');
+      return;
+    }
+    final available = selectedVariant?.stock ?? product.stock;
+    final reserved = _cart
+        .where(
+          (line) =>
+              line.productId == product.id &&
+              (product.saleType != SaleType.size ||
+                  line.variantId == _variantId),
+        )
+        .fold<int>(0, (total, line) => total + line.quantity);
+    if (reserved + amount > available) {
+      _message('No hay existencias suficientes para añadir esa cantidad.');
+      return;
+    }
     setState(() {
       _cart.add(
         SaleItemInput(
@@ -139,7 +159,13 @@ class _SalesScreenState extends State<SalesScreen> {
       _message('Venta #${sale.id} registrada. Stock actualizado.');
       await _reload();
     } catch (error) {
-      if (mounted) _message('No se pudo registrar la venta: $error');
+      if (mounted) {
+        _message(
+          error is StateError
+              ? error.message
+              : 'No se pudo registrar la venta. Intenta nuevamente.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -172,11 +198,16 @@ class _SalesScreenState extends State<SalesScreen> {
         text('Ventas', size: 28, weight: FontWeight.w700),
         text(
           'Registra ventas y descuenta existencias automáticamente.',
-          color: muted,
+          color: appMuted(context),
         ),
         if (_loading) const LinearProgressIndicator(),
-        if (_error != null)
-          TextButton(onPressed: _reload, child: Text('$_error Reintentar')),
+        if (_error != null) ...[
+          Text(
+            _error!,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+          TextButton(onPressed: _reload, child: const Text('Reintentar')),
+        ],
         if (_products.isEmpty && !_loading)
           const Text('Primero agrega productos al inventario.'),
         if (_products.isNotEmpty) ...[
@@ -260,7 +291,7 @@ class _SalesScreenState extends State<SalesScreen> {
         ],
         text('Venta actual', size: 18, weight: FontWeight.w700),
         if (_cart.isEmpty)
-          text('Todavía no has agregado productos.', color: muted),
+          text('Todavía no has agregado productos.', color: appMuted(context)),
         for (var i = 0; i < _cart.length; i++)
           ListTile(
             title: Text(_itemTitle(_cart[i])),
@@ -280,13 +311,16 @@ class _SalesScreenState extends State<SalesScreen> {
         ),
         FilledButton.icon(
           key: const Key('confirm-sale'),
-          onPressed: _cart.isEmpty || _saving ? null : _confirm,
+          onPressed: _cart.isEmpty || _saving || _loading || _error != null
+              ? null
+              : _confirm,
           icon: const Icon(Icons.check),
           label: Text(_saving ? 'Registrando…' : 'Confirmar venta'),
         ),
         const Divider(),
         text('Historial de ventas', size: 18, weight: FontWeight.w700),
-        if (_history.isEmpty) text('No hay ventas registradas.', color: muted),
+        if (_history.isEmpty)
+          text('No hay ventas registradas.', color: appMuted(context)),
         for (final sale in _history)
           StockCard(
             children: [

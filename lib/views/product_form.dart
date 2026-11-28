@@ -174,7 +174,9 @@ class _ProductFormState extends State<ProductForm> {
     } catch (error) {
       if (!mounted) return;
       final message =
-          error is StateError && error.message == 'El producto ya no existe.'
+          error is StateError &&
+              (error.message == 'El producto ya no existe.' ||
+                  error.message.toString().startsWith('La foto supera'))
           ? error.message
           : 'No se pudo guardar el producto. Intenta nuevamente.';
       ScaffoldMessenger.of(context)
@@ -227,15 +229,26 @@ class _ProductFormState extends State<ProductForm> {
                     onChanged: _saving || _loadingCategories
                         ? null
                         : (v) => _category.text = v ?? '',
-                    validator: (v) =>
-                        v == null ? 'Introduce una categoría.' : null,
+                    validator: (v) => v == null || v.trim().isEmpty
+                        ? 'Selecciona una categoría.'
+                        : null,
                   ),
                   if (_loadingCategories) const LinearProgressIndicator(),
-                  if (_categoryError != null)
-                    TextButton(
-                      onPressed: _loadCategories,
-                      child: Text('$_categoryError Reintentar'),
+                  if (_categoryError != null) ...[
+                    Text(
+                      _categoryError!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: _loadCategories,
+                        child: const Text('Reintentar'),
+                      ),
+                    ),
+                  ],
                   TextButton.icon(
                     onPressed: _saving
                         ? null
@@ -417,18 +430,21 @@ class _ProductFormState extends State<ProductForm> {
                       child: Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFF4E5),
+                          color: appWarningSurface(context),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
-                            Icon(Icons.warning_amber_rounded, color: warning),
-                            SizedBox(width: 12),
+                            Icon(
+                              Icons.warning_amber_rounded,
+                              color: appWarning(context),
+                            ),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 'Stock bajo: este producto necesita reposición.',
                                 style: TextStyle(
-                                  color: warning,
+                                  color: appWarning(context),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
